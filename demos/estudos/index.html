@@ -195,6 +195,12 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:
   .nav{position:static}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Chamada do WhatsApp no fim da página. O número e a mensagem ficam no link, no HTML. */
+.cta{max-width:688px;margin:8px auto 20px;width:calc(100% - 32px);background:var(--soft);border-radius:16px;padding:22px 18px;text-align:center}
+.cta p{margin:0 0 14px;font-size:17px}
+.cta p b{display:block;font-size:20px;line-height:1.3}
+.cta a{display:inline-block;background:var(--strong);color:var(--on-strong);border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none}
+.cta a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -325,6 +331,11 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:
 </section>
 
 </main>
+
+<section class="cta" aria-label="Contato pelo WhatsApp">
+  <p><b>Quer um painel assim no seu negócio?</b> Mande PAINEL.</p>
+  <a href="https://wa.me/559885315120?text=PAINEL.%20Vi%20a%20demonstra%C3%A7%C3%A3o%20do%20painel%20de%20estudos%20e%20quero%20um%20painel%20assim%20no%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Mandar PAINEL no WhatsApp</a>
+</section>
 
 <p class="foot">O material de estudo deste sistema é gerado com IA (Claude) a partir do conteúdo da aula. Estudante e disciplinas desta página são fictícias.</p>
 

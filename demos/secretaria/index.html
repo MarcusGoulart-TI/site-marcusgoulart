@@ -55,6 +55,8 @@ button{cursor:pointer}
 /* Faixa de demonstração no topo */
 .demo-bar{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:7px 16px;padding-top:calc(7px + env(safe-area-inset-top,0px))}
 .demo-bar a{color:inherit;font-weight:700;text-underline-offset:2px}
+.demo-bar .zap{display:inline-block;margin:4px 0 2px 10px;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--accent-ink);text-decoration:none}
+@media (max-width:640px){.demo-bar .zap{display:block;width:max-content;margin:6px auto 2px}}
 
 .wrap{max-width:780px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
 
@@ -214,10 +216,16 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:9}
 .footnote{border-left:4px solid var(--accent);padding:4px 0 4px 16px;color:var(--muted);font-size:14px;margin:8px 0 0}
 .footnote b{color:var(--ink)}
+/* Chamada do WhatsApp no fim da página. O número e a mensagem ficam no link, no HTML. */
+.cta{background:var(--accent-soft);border-radius:16px;padding:22px 18px;text-align:center}
+.cta p{margin:0 0 14px;font-size:17px}
+.cta p b{display:block;font-size:20px;line-height:1.3}
+.cta a{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none}
+.cta a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="demo-bar">Demonstração · feito por <a href="https://marcusgoulart.pages.dev" target="_blank" rel="noopener">Marcus Goulart — Tech Studio</a></div>
+<div class="demo-bar">Demonstração · feito por <a href="https://marcusgoulart.pages.dev" target="_blank" rel="noopener">Marcus Goulart — Tech Studio</a> <a class="zap" href="https://wa.me/559885315120?text=PAINEL.%20Vi%20a%20demonstra%C3%A7%C3%A3o%20da%20Secret%C3%A1ria%20e%20quero%20um%20painel%20assim%20no%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Quero um assim · WhatsApp</a></div>
 
 <div class="wrap">
   <header class="top">
@@ -340,6 +348,11 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
   </section>
 
   <p class="footnote"><b>Sobre esta demonstração:</b> o aluno, as faculdades e todos os compromissos são inventados, e as datas se ajustam ao dia de hoje. Dá para marcar, adicionar e mexer à vontade: nada é salvo, e ao recarregar a página tudo volta ao exemplo.</p>
+
+<section class="cta" aria-label="Contato pelo WhatsApp">
+  <p><b>Quer um painel assim no seu negócio?</b> Mande PAINEL.</p>
+  <a href="https://wa.me/559885315120?text=PAINEL.%20Vi%20a%20demonstra%C3%A7%C3%A3o%20da%20Secret%C3%A1ria%20e%20quero%20um%20painel%20assim%20no%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">Mandar PAINEL no WhatsApp</a>
+</section>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 

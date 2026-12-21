@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Demonstração da Secretária: painel que organiza provas, prazos, aulas e pesquisa de duas faculdades num lugar só.">
+<title>Secretária · Demonstração</title>
+<style>
+/* =========================================================
+   1) CORES E TEMA
+   Todas as cores ficam aqui, em "variáveis". Para mudar uma
+   cor do app inteiro, troque só o valor dela neste bloco.
+   O tema escuro redefine as mesmas variáveis.
+   ========================================================= */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --sunk:#E9EDF4; --line:#DCE2EB;
+  --ink:#15213A; --muted:#56627A; --faint:#7A8599;
+  --accent:#1F4E99; --accent-ink:#FFFFFF; --accent-soft:#E3EBF8;
+  --instA:#1F4E99; --instB:#0E7586; --grupo:#9C640D; --pessoal:#76578A;
+  --hot:#BF3A2B; --hot-bg:#FBE7E4; --warm:#9A6408; --warm-bg:#FAF0DA;
+  --ok:#1E8A4C; --ok-bg:#E3F4E9; --orange:#C8601A; --purple:#7B4FB0; --blue:#2F6FD0; --yellow:#B98A00; --yellow-bg:#FFF5D6;
+  --shadow:0 1px 2px rgba(21,33,58,.05), 0 4px 14px rgba(21,33,58,.04);
+  --font:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1420; --surface:#162034; --sunk:#1D2940; --line:#2A3752;
+  --ink:#E7EDF7; --muted:#A5B1C6; --faint:#8592AA;
+  --accent:#7FA9F3; --accent-ink:#0C1424; --accent-soft:#1E2E4E;
+  --instA:#7FA9F3; --instB:#5CC7D4; --grupo:#E3B261; --pessoal:#C8AEDC;
+  --hot:#F28E80; --hot-bg:#3B1F1D; --warm:#E6B862; --warm-bg:#342A19;
+  --ok:#6FD39A; --ok-bg:#16301F; --orange:#F0A065; --purple:#C3A2EC; --blue:#86B1F5; --yellow:#F2CB52; --yellow-bg:#3A3112;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1420; --surface:#162034; --sunk:#1D2940; --line:#2A3752;
+  --ink:#E7EDF7; --muted:#A5B1C6; --faint:#8592AA;
+  --accent:#7FA9F3; --accent-ink:#0C1424; --accent-soft:#1E2E4E;
+  --instA:#7FA9F3; --instB:#5CC7D4; --grupo:#E3B261; --pessoal:#C8AEDC;
+  --hot:#F28E80; --hot-bg:#3B1F1D; --warm:#E6B862; --warm-bg:#342A19;
+  --ok:#6FD39A; --ok-bg:#16301F; --orange:#F0A065; --purple:#C3A2EC; --blue:#86B1F5; --yellow:#F2CB52; --yellow-bg:#3A3112;
+  --shadow:none; color-scheme:dark}
+
+/* =========================================================
+   2) LAYOUT GERAL
+   ========================================================= */
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15.5px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Faixa de demonstração no topo */
+.demo-bar{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:7px 16px;padding-top:calc(7px + env(safe-area-inset-top,0px))}
+.demo-bar a{color:inherit;font-weight:700;text-underline-offset:2px}
+
+.wrap{max-width:780px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.hello h1{font-weight:800;font-size:clamp(28px,6.5vw,42px);line-height:1.05;margin:0;letter-spacing:-.02em;color:var(--accent)}
+.hello p{margin:8px 0 0;color:var(--muted);font-size:17px}
+.hello p::first-letter{text-transform:uppercase}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.top-actions{display:flex;gap:8px}
+
+/* Cartões de resumo (os 4 números) */
+.pulse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pulse div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.pulse b{display:block;font-size:30px;font-weight:800;line-height:1.1;color:var(--accent)}
+.pulse span{font-size:13px;color:var(--muted)}
+.pulse .hot b{color:var(--hot)}
+@media (max-width:600px){.pulse{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.pulse b{font-size:24px}.pulse div{padding:12px}}
+
+/* Abas */
+nav.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:12px;align-self:flex-start;max-width:100%;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{background:none;border:0;padding:8px 14px;border-radius:9px;color:var(--muted);font-weight:700;white-space:nowrap}
+@media (max-width:420px){nav.tabs button{padding:8px 10px;font-size:14.5px}}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.badge{display:inline-block;margin-left:6px;background:var(--hot);color:#fff;border-radius:999px;font-size:11.5px;line-height:1.5;padding:0 7px;font-weight:800}
+.view{display:flex;flex-direction:column;gap:14px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.sec,.group h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:6px 0 0}
+.group{display:flex;flex-direction:column;gap:10px}
+.obs{font-size:13.5px;color:var(--faint);overflow-wrap:anywhere;margin:0}
+.empty{color:var(--muted);text-align:center;padding:28px 16px;border:1.5px dashed var(--line);border-radius:14px;background:var(--surface)}
+
+/* =========================================================
+   3) CARTÃO DE COMPROMISSO (aba Agenda)
+   Círculo com a data à esquerda; a cor do círculo diz o tipo.
+   ========================================================= */
+.item{display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.leaf{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;align-self:start}
+.leaf .d{font-size:20px;font-weight:800}
+.leaf .m{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:2px;opacity:.9}
+.item.t-prova .leaf{background:var(--hot)}
+.item.t-prazo .leaf{background:var(--orange)}
+.item.t-pesquisa .leaf{background:var(--purple)}
+.item.t-aula .leaf{background:var(--blue)}
+.item.t-pessoal .leaf{background:var(--pessoal)}
+.item.soon{border-color:var(--hot)}
+.item.past{opacity:.55}
+.item.check{border-color:var(--yellow);background:var(--yellow-bg)}
+.item.check .leaf{background:var(--yellow);color:#1b1500}
+.item.done{border-color:var(--ok);background:var(--ok-bg)}
+.item.done .leaf{background:var(--ok)}
+:root[data-theme="dark"] .leaf, :root[data-theme="dark"] .item .leaf{color:#0C1424}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .leaf{color:#0C1424}}
+.body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.line1{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.what{font-weight:700;font-size:17px}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--sunk)}
+.tag.i-A{color:var(--instA);background:var(--accent-soft)} .tag.i-B{color:var(--instB)} .tag.i-G{color:var(--grupo)} .tag.i-P{color:var(--pessoal)}
+.tag.check{color:var(--yellow);background:var(--surface)}
+.tag.ok{color:var(--ok);background:var(--surface)}
+.tag.late{color:var(--hot);background:var(--hot-bg)}
+.tag.today{color:var(--warm);background:var(--warm-bg)}
+.tag.new{color:var(--accent);background:var(--accent-soft)}
+.detail{color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
+.when{font-size:13.5px;color:var(--muted);font-weight:600}
+.when.hot{color:var(--hot)}
+.mark{font-size:13.5px;padding:6px 12px}
+
+/* Formulários (adicionar) */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.panel h3{margin:0;font-size:20px;font-weight:800;color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid2 .full{grid-column:1/-1}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600;min-width:0}
+label.f input,label.f select{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 11px;min-width:0;width:100%;font-weight:500;color:var(--ink);font-size:16px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* =========================================================
+   4) METAS E PENDÊNCIAS (cartão com bolinha de marcar)
+   ========================================================= */
+.meta{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.meta.late{border-color:var(--hot)}
+.meta.done{border-color:var(--ok);background:var(--ok-bg)}
+.meta .box{flex:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;background:var(--bg);display:grid;place-items:center;padding:0;margin-top:1px;font-weight:800}
+.meta .box:hover{border-color:var(--accent)}
+.meta.done .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.meta .mb{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
+.meta .mt{font-weight:700;font-size:16px}
+.meta .ms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--muted)}
+
+/* E-mails resumidos */
+.mail{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow);min-width:0}
+.mail.a-fazer{border-left-color:var(--hot)}
+.mail.a-responder{border-left-color:var(--accent)}
+.mh{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;align-items:baseline}
+.mh .from{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.mh .ago{font-size:13px;color:var(--faint);white-space:nowrap}
+.mail .subj{font-size:14.5px;overflow-wrap:anywhere}
+.mail .sum{font-size:14.5px;color:var(--muted);overflow-wrap:anywhere}
+.mf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+
+/* =========================================================
+   5) SEMANA (grade de aulas + compromissos do dia)
+   ========================================================= */
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weeknav b{font-size:16px}
+.day{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.day h4{margin:8px 0 0;font-size:16px;font-weight:800}
+.day h4 small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.day.today h4{color:var(--accent)}
+.slots{display:flex;flex-direction:column;gap:8px;min-width:0}
+.slot{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;box-shadow:var(--shadow)}
+.slot.t-prova{border-left-color:var(--hot)} .slot.t-prazo{border-left-color:var(--orange)} .slot.t-pesquisa{border-left-color:var(--purple)} .slot.t-pessoal{border-left-color:var(--pessoal)}
+.slot.done{border-left-color:var(--ok);opacity:.7}
+.slot .t{font-size:13.5px;color:var(--accent);font-weight:700;min-width:96px}
+.slot .n{font-weight:700}
+.slot .l{font-size:13.5px;color:var(--faint)}
+.slot.free{border-style:dashed;border-left-width:1px;color:var(--faint);box-shadow:none;background:transparent}
+@media (max-width:460px){.day{grid-template-columns:1fr;gap:6px}.day h4{margin:0}.day h4 small{display:inline;margin-left:6px}}
+
+/* =========================================================
+   6) NOTAS (calculadora de média)
+   ========================================================= */
+.rulesbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.rulesbox{grid-template-columns:1fr}}
+.rulesbox div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.rulesbox b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.grade{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.grade.ok{border-color:var(--ok);background:var(--ok-bg)}
+.grade.warn{border-color:var(--yellow);background:var(--yellow-bg)}
+.grade.fail{border-color:var(--hot);background:var(--hot-bg)}
+.gh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.gh b{font-size:16.5px}
+.pill{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--sunk);color:var(--muted)}
+.pill.ok{background:var(--ok);color:#fff}.pill.need{background:var(--accent);color:var(--accent-ink)}.pill.warn{background:var(--yellow);color:#1b1500}.pill.fail{background:var(--hot);color:#fff}
+.gin{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gin.b{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.gin,.gin.b{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gin label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted);min-width:0}
+.gin label.opt{color:var(--faint)}
+.gin input{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 6px;text-align:center;font-size:16px;font-weight:700;width:100%;min-width:0;color:var(--ink)}
+.gin input.bad{border-color:var(--hot);color:var(--hot)}
+.gmsg{margin:0;font-size:14.5px}
+
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:9}
+.footnote{border-left:4px solid var(--accent);padding:4px 0 4px 16px;color:var(--muted);font-size:14px;margin:8px 0 0}
+.footnote b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="demo-bar">Demonstração · feito por <a href="https://marcusgoulart.pages.dev" target="_blank" rel="noopener">Marcus Goulart — Tech Studio</a></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="hello"><h1 id="greet">Sua agenda</h1><p id="today"></p></div>
+    <div class="top-actions">
+      <button class="btn" id="theme" type="button" aria-label="Trocar tema">Tema: automático</button>
+      <button class="btn" id="reset" type="button">Recomeçar</button>
+    </div>
+  </header>
+
+  <section class="pulse" aria-label="Resumo">
+    <div id="p-week"><b>–</b><span>nos próximos 7 dias</span></div>
+    <div id="p-pend"><b>–</b><span>pendências abertas</span></div>
+    <div id="p-check"><b>–</b><span>para conferir</span></div>
+    <div id="p-metas"><b>–</b><span>metas de hoje e atrasadas</span></div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button role="tab" type="button" data-tab="agenda" aria-selected="true">Agenda</button>
+    <button role="tab" type="button" data-tab="semana" aria-selected="false">Semana</button>
+    <button role="tab" type="button" data-tab="metas" aria-selected="false">Metas</button>
+    <button role="tab" type="button" data-tab="novidades" aria-selected="false">Novidades<span class="badge" id="mail-badge" hidden></span></button>
+    <button role="tab" type="button" data-tab="notas" aria-selected="false">Notas</button>
+  </nav>
+
+  <!-- ===== ABA AGENDA (lista) ===== -->
+  <section class="view" id="view-agenda">
+    <div class="toolbar">
+      <div class="chips" id="filters">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">Tudo</button>
+        <button class="chip" type="button" data-f="Faculdade A" aria-pressed="false">Faculdade A</button>
+        <button class="chip" type="button" data-f="Faculdade B" aria-pressed="false">Faculdade B</button>
+        <button class="chip" type="button" data-f="Grupo de Pesquisa X" aria-pressed="false">Grupo de Pesquisa X</button>
+        <button class="chip" type="button" data-f="Pessoal" aria-pressed="false">Pessoal</button>
+      </div>
+      <button class="btn primary" type="button" id="open-add">+ Adicionar</button>
+    </div>
+    <div class="legend" aria-label="Legenda de cores"><span><i style="background:var(--hot)"></i>Prova, seminário, trabalho</span><span><i style="background:var(--orange)"></i>Prazo</span><span><i style="background:var(--purple)"></i>Pesquisa</span><span><i style="background:var(--blue)"></i>Aula</span><span><i style="background:var(--yellow)"></i>Conferir</span><span><i style="background:var(--ok)"></i>Feito</span></div>
+    <label class="toggle"><input type="checkbox" id="show-old"> Mostrar o que já passou</label>
+
+    <form class="panel" id="add" hidden>
+      <h3>Novo compromisso</h3>
+      <div class="grid2">
+        <label class="f">Data<input type="date" id="f-date" required></label>
+        <label class="f">Hora (opcional)<input type="time" id="f-time"></label>
+        <label class="f">Tipo<select id="f-type"><option>Prova</option><option>Simulado</option><option>Trabalho</option><option>Tarefa</option><option>Seminário</option><option>Prazo</option><option>Pesquisa</option><option>Aula extra</option><option>Outro</option></select></label>
+        <label class="f">Onde<select id="f-inst"><option>Faculdade A</option><option>Faculdade B</option><option>Grupo de Pesquisa X</option><option>Pessoal</option></select></label>
+        <label class="f">Disciplina ou assunto<input type="text" id="f-disc" required placeholder="Ex.: Cálculo I"></label>
+        <label class="f">Detalhes<input type="text" id="f-det" placeholder="Ex.: capítulos 3 e 4"></label>
+      </div>
+      <p class="obs">Na versão real, o compromisso também entra no Google Agenda com avisos. Nesta demonstração ele fica só nesta tela.</p>
+      <div class="row"><button class="btn" type="button" id="cancel-add">Cancelar</button><button class="btn primary" type="submit">Salvar na agenda</button></div>
+    </form>
+    <div id="list" class="view"></div>
+  </section>
+
+  <!-- ===== ABA SEMANA ===== -->
+  <section class="view" id="view-semana" hidden>
+    <div class="weeknav">
+      <button class="btn" type="button" id="wk-prev" aria-label="Semana anterior">←</button>
+      <b id="wk-label"></b>
+      <button class="btn" type="button" id="wk-next" aria-label="Próxima semana">→</button>
+    </div>
+    <p class="obs">Aulas fixas em azul. Provas, prazos e reuniões aparecem no dia em que caem.</p>
+    <div id="week" class="view" style="gap:16px"></div>
+  </section>
+
+  <!-- ===== ABA METAS ===== -->
+  <section class="view" id="view-metas" hidden>
+    <div class="toolbar">
+      <label class="toggle"><input type="checkbox" id="show-done-metas"> Mostrar metas feitas</label>
+      <button class="btn primary" type="button" id="open-meta">+ Nova meta</button>
+    </div>
+    <form class="panel" id="add-meta" hidden>
+      <h3>Nova meta</h3>
+      <div class="grid2">
+        <label class="f full">Meta<input type="text" id="m-text" required placeholder="Ex.: Resolver a lista de exercícios 4"></label>
+        <label class="f">Para quando<input type="date" id="m-date" required></label>
+        <label class="f">Tipo<select id="m-type"><option>Estudo</option><option>Pesquisa</option><option>Trabalho</option><option>Pessoal</option></select></label>
+      </div>
+      <div class="row"><button class="btn" type="button" id="cancel-meta">Cancelar</button><button class="btn primary" type="submit">Salvar meta</button></div>
+    </form>
+    <div id="metas" class="view"></div>
+  </section>
+
+  <!-- ===== ABA NOVIDADES (pendências + e-mails resumidos) ===== -->
+  <section class="view" id="view-novidades" hidden>
+    <div class="toolbar"><h2 class="sec">Pendências</h2><button class="btn primary" type="button" id="open-pend">+ Pendência</button></div>
+    <form class="panel" id="add-pend" hidden>
+      <h3>Nova pendência</h3>
+      <div class="grid2">
+        <label class="f full">O que fazer<input type="text" id="pd-text" required placeholder="Ex.: Mandar o comprovante para a coordenação"></label>
+        <label class="f">Prazo (opcional)<input type="date" id="pd-date"></label>
+      </div>
+      <div class="row"><button class="btn" type="button" id="cancel-pend">Cancelar</button><button class="btn primary" type="submit">Salvar pendência</button></div>
+    </form>
+    <div id="pend" class="view" style="gap:10px"></div>
+    <label class="toggle"><input type="checkbox" id="show-done-pend"> Mostrar pendências feitas</label>
+
+    <h2 class="sec" style="margin-top:12px">Chegou no e-mail</h2>
+    <div class="chips" id="mail-filters">
+      <button class="chip" type="button" data-m="all" aria-pressed="true">Tudo</button>
+      <button class="chip" type="button" data-m="fazer" aria-pressed="false">Pede ação</button>
+      <button class="chip" type="button" data-m="responder" aria-pressed="false">Com rascunho</button>
+      <button class="chip" type="button" data-m="Pesquisa" aria-pressed="false">Pesquisa</button>
+      <button class="chip" type="button" data-m="Urgente" aria-pressed="false">Urgente</button>
+    </div>
+    <div id="mails" class="view"></div>
+    <p class="obs">Na versão real, a secretária lê o e-mail algumas vezes por dia, resume o que importa e deixa rascunhos de resposta. Aqui os e-mails são exemplos inventados.</p>
+  </section>
+
+  <!-- ===== ABA NOTAS ===== -->
+  <section class="view" id="view-notas" hidden>
+    <div class="rulesbox">
+      <div><b>Faculdade A · média 7</b>3 notas. Média de 4 a 6,9 dá direito à reposição, que substitui a menor. Na final, (média + final) ÷ 2 precisa dar 6.</div>
+      <div><b>Faculdade B · média 6</b>Prova de 0 a 10 + 2 simulados de até 1 ponto cada. A substitutiva entra no lugar da prova se for maior.</div>
+    </div>
+    <p class="obs">Digite uma nota e veja na hora quanto falta para passar.</p>
+    <div id="notas" class="view"></div>
+  </section>
+
+  <p class="footnote"><b>Sobre esta demonstração:</b> o aluno, as faculdades e todos os compromissos são inventados, e as datas se ajustam ao dia de hoje. Dá para marcar, adicionar e mexer à vontade: nada é salvo, e ao recarregar a página tudo volta ao exemplo.</p>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* =========================================================
+   A) DADOS DE EXEMPLO
+   Tudo é inventado. As datas são "dias a partir de hoje":
+   0 = hoje, 1 = amanhã, -1 = ontem. Assim a demo nunca
+   parece velha. Para mudar um exemplo, edite só esta parte.
+   ========================================================= */
+const ALUNO = "Lucas";
+
+// [dias a partir de hoje, hora, tipo, disciplina, onde, detalhes, situação]
+const AGENDA_EXEMPLO = [
+  [-3, "",      "Trabalho",   "Programação I",          "Faculdade A",        "Lista 3 entregue no ambiente virtual", "Feito"],
+  [-1, "",      "Prova",      "Estatística",            "Faculdade B",        "Unidades 1 a 3. Conferir se a nota já saiu no portal.", "Verificar"],
+  [0,  "19:00", "Pesquisa",   "Reunião semanal",        "Grupo de Pesquisa X","Apresentar o andamento da revisão bibliográfica", "Pendente"],
+  [1,  "",      "Prazo",      "Metodologia Científica", "Faculdade B",        "Enviar o pré-projeto pelo ambiente virtual", "Pendente"],
+  [2,  "08:00", "Prova",      "Cálculo I",              "Faculdade A",        "2ª avaliação: derivadas e aplicações", "Pendente"],
+  [3,  "14:00", "Aula extra", "Física Básica",          "Faculdade A",        "Monitoria antes da prova, sala 204", "Pendente"],
+  [5,  "",      "Seminário",  "Química Geral",          "Faculdade A",        "Grupo de 4, 15 minutos de apresentação", "Pendente"],
+  [6,  "",      "Tarefa",     "Gestão de Projetos",     "Faculdade B",        "Participar do fórum da unidade 2", "Pendente"],
+  [9,  "",      "Pesquisa",   "Fichamentos",            "Grupo de Pesquisa X","Entregar fichamento de 3 artigos", "Pendente"],
+  [12, "",      "Simulado",   "Estatística",            "Faculdade B",        "Simulado 2, vale até 1 ponto", "Pendente"],
+  [15, "10:00", "Prova",      "Física Básica",          "Faculdade A",        "Cinemática e dinâmica", "Pendente"],
+  [20, "",      "Prazo",      "Resumo para evento",     "Grupo de Pesquisa X","Submissão do resumo para o evento de iniciação científica", "Pendente"],
+  [26, "",      "Trabalho",   "Programação I",          "Faculdade A",        "Projeto final em dupla", "Pendente"],
+  [33, "",      "Prova",      "Química Geral",          "Faculdade A",        "3ª avaliação", "Pendente"],
+  [40, "",      "Outro",      "Carteirinha estudantil", "Pessoal",            "Renovar antes do fim do semestre", "Pendente"]
+];
+
+// [dia da semana (1 = segunda ... 6 = sábado), horário, disciplina, onde, sala]
+const HORARIO_EXEMPLO = [
+  [1, "19:00–22:00", "Cálculo I",              "Faculdade A", "Sala 101"],
+  [2, "08:00–10:00", "Física Básica",          "Faculdade A", "Laboratório 2"],
+  [2, "19:00–21:00", "Estatística",            "Faculdade B", "Online"],
+  [3, "19:00–22:00", "Programação I",          "Faculdade A", "Laboratório 3"],
+  [4, "19:00–22:00", "Química Geral",          "Faculdade A", "Sala 207"],
+  [5, "Livre",       "Metodologia Científica", "Faculdade B", "EaD"],
+  [6, "Livre",       "Gestão de Projetos",     "Faculdade B", "EaD"]
+];
+
+// [meta, tipo, dias a partir de hoje, feita?]
+const METAS_EXEMPLO = [
+  ["Revisar a lista de derivadas",            "Estudo",   -1, false],
+  ["Ler 2 artigos para o grupo de pesquisa",  "Pesquisa",  0, false],
+  ["Montar os slides do seminário",           "Trabalho",  3, false],
+  ["Fazer 3 provas antigas de Cálculo",       "Estudo",    1, false],
+  ["Organizar a pasta de fichamentos",        "Pesquisa", -2, true],
+  ["Planejar a semana no domingo",            "Pessoal",   4, false]
+];
+
+// [o que fazer, de onde veio, prazo em dias (null = sem prazo), feita?]
+const PENDENCIAS_EXEMPLO = [
+  ["Pagar a taxa de inscrição do evento",                   "E-mail da comissão do evento", -1,  false],
+  ["Enviar comprovante de matrícula para a coordenação",    "E-mail da coordenação",         2,  false],
+  ["Responder a orientadora sobre o horário da reunião",    "E-mail do grupo de pesquisa", null, false],
+  ["Devolver o livro de Física na biblioteca",              "Lembrete pessoal",              6,  false],
+  ["Assinar o termo de estágio",                            "E-mail da coordenação",        -4,  true]
+];
+
+// [há quantos minutos chegou, remetente, assunto, marcadores, resumo, ação, tem rascunho?]
+const EMAILS_EXEMPLO = [
+  [35,    "Coordenação · Faculdade A",     "Atualização cadastral obrigatória", "Faculdade,Urgente", "Pede o comprovante de matrícula até depois de amanhã, senão a inscrição nas disciplinas fica bloqueada.", "fazer", false],
+  [120,   "Orientadora · Grupo de Pesquisa X", "Reunião desta semana",        "Pesquisa",          "Pergunta se a reunião pode passar para 19h. A secretária deixou um rascunho confirmando.", "responder", true],
+  [60*26, "Comissão do evento de IC",      "Inscrições abertas",                 "Pesquisa",          "Prazo de submissão do resumo daqui a 20 dias. Já foi para a agenda.", "", false],
+  [60*30, "Professor de Estatística",      "Notas da prova",                       "Faculdade",         "Avisa que as notas saem no portal até sexta.", "", false],
+  [60*75, "Biblioteca · Faculdade A",      "Lembrete de devolução",              "Faculdade",         "Livro de Física Básica vence em 6 dias. Renovação pode ser feita online.", "fazer", false]
+];
+
+// Notas: Faculdade A usa n1, n2, n3, rep, fin. Faculdade B usa av, s1, s2, avs. null = ainda não saiu.
+const NOTAS_EXEMPLO = [
+  {disc:"Cálculo I",              inst:"Faculdade A", n1:6.5, n2:null, n3:null, rep:null, fin:null},
+  {disc:"Física Básica",          inst:"Faculdade A", n1:8,   n2:7.5,  n3:null, rep:null, fin:null},
+  {disc:"Programação I",          inst:"Faculdade A", n1:9,   n2:8.5,  n3:9.5,  rep:null, fin:null},
+  {disc:"Química Geral",          inst:"Faculdade A", n1:5,   n2:4.5,  n3:6,    rep:null, fin:null},
+  {disc:"Estatística",            inst:"Faculdade B", av:null, s1:0.8, s2:null, avs:null},
+  {disc:"Metodologia Científica", inst:"Faculdade B", av:7,   s1:1,    s2:0.5,  avs:null},
+  {disc:"Gestão de Projetos",     inst:"Faculdade B", av:4,   s1:0.5,  s2:0.5,  avs:null}
+];
+
+/* =========================================================
+   B) FERRAMENTAS PEQUENAS (datas, texto, aviso na tela)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESES_LONGOS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DIAS_LONGOS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const PROVAS = ["Prova","Simulado","Seminário","Trabalho","Reposição"];
+
+function hoje(){ const d = new Date(); d.setHours(0,0,0,0); return d; }
+function emDias(n){ const d = hoje(); d.setDate(d.getDate() + n); return d; }
+function diasAte(d){ return Math.round((d - hoje()) / 86400000); }
+function isoParaData(iso){ const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d); }
+function dataCurta(d){ return d.getDate() + " " + MESES[d.getMonth()]; }
+function quando(n, hora){
+  const h = hora ? " · " + hora : "";
+  if (n === 0) return "hoje" + h;
+  if (n === 1) return "amanhã" + h;
+  if (n < 0) return (n === -1 ? "ontem" : "há " + (-n) + " dias") + h;
+  return "em " + n + " dias" + h;
+}
+function instCls(i){ return i === "Faculdade A" ? "A" : i === "Faculdade B" ? "B" : i.startsWith("Grupo") ? "G" : "P"; }
+function categoria(it){
+  const t = it.tipo.toLowerCase();
+  if (it.inst.startsWith("Grupo") || t === "pesquisa") return "pesquisa";
+  if (it.inst === "Pessoal") return "pessoal";
+  if (t.startsWith("aula")) return "aula";
+  if (PROVAS.map(p => p.toLowerCase()).includes(t)) return "prova";
+  return "prazo";
+}
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
+
+/* =========================================================
+   C) ESTADO DA SESSÃO
+   Os exemplos são copiados para estas listas. Marcar ou
+   adicionar mexe só aqui, na memória da página.
+   ========================================================= */
+let agenda, horario, metas, pends, mails, grades, nextId;
+function carregarExemplo(){
+  nextId = 1;
+  // Compromissos de faculdade que cairiam no sábado ou domingo vão para o dia útil mais próximo (passado volta, futuro avança)
+  const diaUtil = (n, inst) => { const d = emDias(n); if (inst !== "Pessoal") while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (n < 0 ? -1 : 1)); return d; };
+  agenda = AGENDA_EXEMPLO.map(([n, hora, tipo, disc, inst, det, status]) => ({id: nextId++, date: diaUtil(n, inst), hora, tipo, disc, inst, det, status}));
+  horario = HORARIO_EXEMPLO.map(([dia, hora, disc, inst, local]) => ({dia, hora, disc, inst, local}));
+  metas = METAS_EXEMPLO.map(([text, tipo, n, feita]) => ({id: nextId++, text, tipo, date: emDias(n), feita}));
+  pends = PENDENCIAS_EXEMPLO.map(([text, origem, n, feita]) => ({id: nextId++, text, origem, prazo: n == null ? null : emDias(n), feita}));
+  const agora = Date.now();
+  mails = EMAILS_EXEMPLO.map(([min, from, subj, labels, sum, acao, draft]) => ({date: new Date(agora - min * 60000), from, subj, labels: labels.split(","), sum, acao, draft}));
+  grades = NOTAS_EXEMPLO.map((g, i) => ({...g, id: i}));
+}
+
+let filtro = "all", filtroMail = "all", semanaOffset = 0;
+
+/* =========================================================
+   D) CABEÇALHO, RESUMO E TEMA
+   ========================================================= */
+function cabecalho(){
+  const d = new Date(), h = d.getHours();
+  $("greet").textContent = (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + ALUNO;
+  $("today").textContent = d.toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
+}
+function resumo(){
+  const ativos = agenda.filter(r => r.status !== "Feito" && diasAte(r.date) >= 0);
+  const semana = ativos.filter(r => diasAte(r.date) <= 7);
+  $("p-week").querySelector("b").textContent = semana.length;
+  $("p-week").classList.toggle("hot", ativos.some(r => diasAte(r.date) <= 3 && categoria(r) === "prova"));
+  const conferir = agenda.filter(r => r.status === "Verificar").length;
+  $("p-check").querySelector("b").textContent = conferir;
+  $("p-check").classList.toggle("hot", conferir > 0);
+  const abertas = pends.filter(p => !p.feita);
+  $("p-pend").querySelector("b").textContent = abertas.length;
+  $("p-pend").classList.toggle("hot", abertas.some(p => p.prazo && diasAte(p.prazo) < 0));
+  const metasAbertas = metas.filter(m => !m.feita);
+  $("p-metas").querySelector("b").textContent = metasAbertas.filter(m => diasAte(m.date) <= 0).length;
+  $("p-metas").classList.toggle("hot", metasAbertas.some(m => diasAte(m.date) < 0));
+}
+
+// Tema: automático (segue o celular) → claro → escuro. Fica lembrado neste navegador.
+const TEMAS = ["auto", "light", "dark"], NOME_TEMA = {auto:"automático", light:"claro", dark:"escuro"};
+let tema = "auto";
+try { tema = localStorage.getItem("demo-sec-tema") || "auto"; } catch(e) {}
+function aplicarTema(){
+  if (tema === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", tema);
+  $("theme").textContent = "Tema: " + NOME_TEMA[tema];
+}
+$("theme").addEventListener("click", () => {
+  tema = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length];
+  try { localStorage.setItem("demo-sec-tema", tema); } catch(e) {}
+  aplicarTema();
+});
+
+/* =========================================================
+   E) ABA AGENDA
+   ========================================================= */
+function itemHTML(it){
+  const n = diasAte(it.date), feito = it.status === "Feito", conferir = it.status === "Verificar" && !feito;
+  const cls = ["item", "t-" + categoria(it)];
+  if (conferir) cls.push("check");
+  if (feito) cls.push("done"); else if (n < 0 && !conferir) cls.push("past");
+  else if (n >= 0 && n <= 3 && (categoria(it) === "prova" || categoria(it) === "prazo")) cls.push("soon");
+  return `<article class="${cls.join(" ")}">
+    <div class="leaf" aria-hidden="true"><div class="d">${it.date.getDate()}</div><div class="m">${MESES[it.date.getMonth()]}</div></div>
+    <div class="body">
+      <div class="line1"><span class="what">${esc(it.tipo)} · ${esc(it.disc)}</span>
+        <span class="tag i-${instCls(it.inst)}">${esc(it.inst)}</span>
+        ${conferir ? `<span class="tag check">atenção: conferir</span>` : ""}
+        ${feito ? `<span class="tag ok">✓ feito</span>` : ""}
+        ${it.novo ? `<span class="tag new">novo</span>` : ""}
+      </div>
+      ${it.det ? `<div class="detail">${esc(it.det)}</div>` : ""}
+      <div class="foot">
+        <span class="when${!feito && n >= 0 && n <= 3 ? " hot" : ""}">${quando(n, it.hora)}</span>
+        <button class="btn mark" type="button" data-id="${it.id}">${feito ? "Desfazer" : "Marcar como feito"}</button>
+      </div>
+    </div>
+  </article>`;
+}
+function renderAgenda(){
+  document.querySelectorAll("#filters .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === filtro)));
+  const mostrarAntigos = $("show-old").checked;
+  let lista = agenda.filter(r => filtro === "all" || r.inst === filtro)
+    .sort((a, b) => a.date - b.date || a.hora.localeCompare(b.hora));
+  if (!mostrarAntigos) lista = lista.filter(r => diasAte(r.date) >= 0 || r.status === "Verificar");
+  if (!lista.length) { $("list").innerHTML = `<div class="empty">Nada por aqui com esse filtro.</div>`; return; }
+  const grupos = [];
+  const add = (key, it) => { let g = grupos.find(g => g.key === key); if (!g) grupos.push(g = {key, items: []}); g.items.push(it); };
+  lista.forEach(it => {
+    const n = diasAte(it.date);
+    if (n < 0) add("Já passou", it);
+    else if (n <= 7) add("Próximos 7 dias", it);
+    else add(MESES_LONGOS[it.date.getMonth()] + " " + it.date.getFullYear(), it);
+  });
+  $("list").innerHTML = grupos.map(g => `<section class="group"><h2>${esc(g.key)}</h2>${g.items.map(itemHTML).join("")}</section>`).join("");
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button.mark"); if (!b) return;
+  const it = agenda.find(r => r.id === +b.dataset.id); if (!it) return;
+  it.status = it.status === "Feito" ? "Pendente" : "Feito";
+  toast(it.status === "Feito" ? "Marcado como feito" : "Voltou para pendente");
+  tudo();
+});
+$("filters").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; filtro = c.dataset.f; renderAgenda(); });
+$("show-old").addEventListener("change", renderAgenda);
+$("open-add").addEventListener("click", () => { $("add").hidden = false; $("f-date").focus(); });
+$("cancel-add").addEventListener("click", () => { $("add").hidden = true; });
+$("add").addEventListener("submit", e => {
+  e.preventDefault();
+  const iso = $("f-date").value, disc = $("f-disc").value.trim();
+  if (!iso || !disc) return;
+  agenda.push({id: nextId++, date: isoParaData(iso), hora: $("f-time").value, tipo: $("f-type").value, disc, inst: $("f-inst").value, det: $("f-det").value.trim(), status: "Pendente", novo: true});
+  $("add").reset(); $("add").hidden = true;
+  toast("Adicionado à agenda");
+  tudo();
+});
+
+/* =========================================================
+   F) ABA SEMANA
+   ========================================================= */
+function renderSemana(){
+  const seg = hoje(); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7) + semanaOffset * 7);
+  const dom = new Date(seg); dom.setDate(seg.getDate() + 6);
+  $("wk-label").textContent = semanaOffset === 0 ? "Esta semana" : `${dataCurta(seg)} a ${dataCurta(dom)}`;
+  const dias = [];
+  for (let i = 0; i < 7; i++) { const d = new Date(seg); d.setDate(seg.getDate() + i); dias.push(d); }
+  $("week").innerHTML = dias.map(d => {
+    const aulas = horario.filter(h => h.dia === d.getDay());
+    const comps = agenda.filter(a => a.date.getTime() === d.getTime()).sort((a, b) => a.hora.localeCompare(b.hora));
+    const slots = [
+      ...comps.map(a => `<div class="slot t-${categoria(a)}${a.status === "Feito" ? " done" : ""}"><span class="t">${esc(a.hora || "dia todo")}</span><span class="n">${esc(a.tipo)} · ${esc(a.disc)}</span><span class="tag i-${instCls(a.inst)}">${esc(a.inst)}</span></div>`),
+      ...aulas.map(h => `<div class="slot"><span class="t">${esc(h.hora === "Livre" ? "EaD · livre" : h.hora)}</span><span class="n">${esc(h.disc)}</span><span class="tag i-${instCls(h.inst)}">${esc(h.inst)}</span><span class="l">${esc(h.local)}</span></div>`)
+    ];
+    const ehHoje = d.getTime() === hoje().getTime();
+    return `<div class="day${ehHoje ? " today" : ""}"><h4>${DIAS_LONGOS[d.getDay()]}${ehHoje ? " · hoje" : ""}<small>${dataCurta(d)}</small></h4><div class="slots">${slots.join("") || `<div class="slot free">Livre</div>`}</div></div>`;
+  }).join("");
+}
+$("wk-prev").addEventListener("click", () => { semanaOffset--; renderSemana(); });
+$("wk-next").addEventListener("click", () => { semanaOffset++; renderSemana(); });
+
+/* =========================================================
+   G) ABA METAS
+   ========================================================= */
+function estadoMeta(m){ if (m.feita) return "done"; const n = diasAte(m.date); return n < 0 ? "late" : n === 0 ? "today" : "ok"; }
+function renderMetas(){
+  const lista = $("show-done-metas").checked ? metas : metas.filter(m => !m.feita);
+  if (!lista.length) { $("metas").innerHTML = `<div class="empty">Todas as metas estão feitas.</div>`; return; }
+  const ordem = {late:0, today:1, ok:2, done:3}, nome = {late:"Atrasadas", today:"Para hoje", ok:"Próximas", done:"Feitas"};
+  const grupos = [];
+  [...lista].sort((a, b) => ordem[estadoMeta(a)] - ordem[estadoMeta(b)] || a.date - b.date)
+    .forEach(m => { const k = estadoMeta(m); let g = grupos.find(g => g.k === k); if (!g) grupos.push(g = {k, items: []}); g.items.push(m); });
+  $("metas").innerHTML = grupos.map(g => `<section class="group"><h2>${nome[g.k]}</h2>${g.items.map(m => {
+    const s = estadoMeta(m), n = diasAte(m.date);
+    const q = s === "late" ? `<span class="tag late">atrasada desde ${m.date.getDate()}/${m.date.getMonth()+1}</span>`
+      : s === "today" ? `<span class="tag today">hoje</span>`
+      : s === "done" ? `<span class="tag ok">✓ feita</span>`
+      : `<span>${dataCurta(m.date)} · ${quando(n, "")}</span>`;
+    return `<article class="meta ${s === "ok" ? "" : s}">
+      <button class="box" type="button" data-id="${m.id}" aria-label="${m.feita ? "Desmarcar" : "Marcar como feita"}: ${esc(m.text)}">${m.feita ? "✓" : ""}</button>
+      <div class="mb"><span class="mt">${esc(m.text)}</span><div class="ms">${q}<span>· ${esc(m.tipo)}</span></div></div>
+    </article>`;
+  }).join("")}</section>`).join("");
+}
+$("metas").addEventListener("click", e => {
+  const b = e.target.closest("button.box"); if (!b) return;
+  const m = metas.find(m => m.id === +b.dataset.id); if (!m) return;
+  m.feita = !m.feita; toast(m.feita ? "Meta feita" : "Meta reaberta"); tudo();
+});
+$("show-done-metas").addEventListener("change", renderMetas);
+$("open-meta").addEventListener("click", () => { $("add-meta").hidden = false; $("m-text").focus(); });
+$("cancel-meta").addEventListener("click", () => { $("add-meta").hidden = true; });
+$("add-meta").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("m-text").value.trim(), iso = $("m-date").value;
+  if (!text || !iso) return;
+  metas.push({id: nextId++, text, tipo: $("m-type").value, date: isoParaData(iso), feita: false});
+  $("add-meta").reset(); $("add-meta").hidden = true; toast("Meta salva"); tudo();
+});
+
+/* =========================================================
+   H) ABA NOVIDADES (pendências e e-mails)
+   ========================================================= */
+function renderPend(){
+  const lista = $("show-done-pend").checked ? pends : pends.filter(p => !p.feita);
+  if (!lista.length) { $("pend").innerHTML = `<div class="empty">Nenhuma pendência aberta. 🎉</div>`; return; }
+  const sorted = [...lista].sort((a, b) => (a.feita - b.feita) || ((a.prazo || Infinity) - (b.prazo || Infinity)));
+  $("pend").innerHTML = sorted.map(p => {
+    const n = p.prazo ? diasAte(p.prazo) : null;
+    const q = p.feita ? `<span class="tag ok">✓ feita</span>`
+      : n == null ? `<span>sem prazo</span>`
+      : n < 0 ? `<span class="tag late">atrasada desde ${p.prazo.getDate()}/${p.prazo.getMonth()+1}</span>`
+      : n === 0 ? `<span class="tag today">prazo hoje</span>`
+      : `<span>até ${dataCurta(p.prazo)} · ${quando(n, "")}</span>`;
+    return `<article class="meta ${p.feita ? "done" : n != null && n < 0 ? "late" : ""}">
+      <button class="box" type="button" data-id="${p.id}" aria-label="${p.feita ? "Reabrir" : "Marcar como feita"}: ${esc(p.text)}">${p.feita ? "✓" : ""}</button>
+      <div class="mb"><span class="mt">${esc(p.text)}</span><div class="ms">${q}<span>· ${esc(p.origem)}</span></div></div>
+    </article>`;
+  }).join("");
+}
+$("pend").addEventListener("click", e => {
+  const b = e.target.closest("button.box"); if (!b) return;
+  const p = pends.find(p => p.id === +b.dataset.id); if (!p) return;
+  p.feita = !p.feita; toast(p.feita ? "Pendência resolvida" : "Pendência reaberta"); tudo();
+});
+$("show-done-pend").addEventListener("change", renderPend);
+$("open-pend").addEventListener("click", () => { $("add-pend").hidden = false; $("pd-text").focus(); });
+$("cancel-pend").addEventListener("click", () => { $("add-pend").hidden = true; });
+$("add-pend").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("pd-text").value.trim(), iso = $("pd-date").value;
+  if (!text) return;
+  pends.push({id: nextId++, text, origem: "Adicionada por você", prazo: iso ? isoParaData(iso) : null, feita: false});
+  $("add-pend").reset(); $("add-pend").hidden = true; toast("Pendência salva"); tudo();
+});
+
+function haQuanto(d){
+  const min = Math.round((Date.now() - d) / 60000);
+  if (min < 60) return "há " + Math.max(1, min) + " min";
+  const dia = new Date(d); dia.setHours(0,0,0,0);
+  const n = -diasAte(dia), hh = d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  return n === 0 ? "hoje, " + hh : n === 1 ? "ontem, " + hh : dataCurta(d);
+}
+function renderMails(){
+  document.querySelectorAll("#mail-filters .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.m === filtroMail)));
+  const deHoje = mails.filter(m => Date.now() - m.date < 86400000 && m.date >= hoje()).length;
+  $("mail-badge").hidden = !deHoje; $("mail-badge").textContent = deHoje;
+  const lista = mails.filter(m => filtroMail === "all" ? true
+    : filtroMail === "fazer" ? m.acao === "fazer"
+    : filtroMail === "responder" ? m.draft
+    : m.labels.includes(filtroMail));
+  if (!lista.length) { $("mails").innerHTML = `<div class="empty">Nada com esse filtro.</div>`; return; }
+  $("mails").innerHTML = lista.map(m => `<article class="mail a-${m.acao}">
+    <div class="mh"><span class="from">${esc(m.from)}</span><span class="ago">${haQuanto(m.date)}</span></div>
+    <div class="subj">${esc(m.subj)}</div>
+    <div class="sum">${esc(m.sum)}</div>
+    <div class="mf">
+      ${m.acao === "fazer" ? `<span class="tag late">pede uma ação sua</span>` : m.acao === "responder" ? `<span class="tag today">responder</span>` : ""}
+      ${m.draft ? `<span class="tag ok">✎ rascunho pronto</span>` : ""}
+      ${m.labels.map(l => `<span class="tag">${esc(l)}</span>`).join("")}
+    </div></article>`).join("");
+}
+$("mail-filters").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; filtroMail = c.dataset.m; renderMails(); });
+
+/* =========================================================
+   I) ABA NOTAS (calculadora de média)
+   Regras fictícias, mas no formato comum em faculdades:
+   Faculdade A: média 7, reposição e final.
+   Faculdade B: prova + simulados (até 1 ponto cada), substitutiva.
+   ========================================================= */
+const corta1 = v => Math.floor(v * 10 + 1e-9) / 10;   // sem arredondar (corta)
+const sobe1 = v => Math.ceil(v * 10 - 1e-9) / 10;     // nota necessária: arredonda para cima
+const fmt = v => v.toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+function calcA(n1, n2, n3, rep, fin){
+  const ns = [n1, n2, n3], conhecidas = ns.filter(v => v != null), k = 3 - conhecidas.length;
+  const soma = conhecidas.reduce((a, b) => a + b, 0);
+  if (k === 3) return {state:"empty", short:"sem notas", msg:"Para passar direto precisa de média 7: 21 pontos somando as 3 notas."};
+  if (k > 0) {
+    const precisa = sobe1((21 - soma) / k);
+    if (precisa <= 0) return {state:"ok", short:"média 7 garantida", msg:"Mesmo tirando 0 no que falta, a média já fecha 7."};
+    if (precisa <= 10) return {state: precisa >= 8 ? "warn" : "need", short:`precisa de ${fmt(precisa)}`, msg:`Precisa de ${fmt(precisa)} ${k === 1 ? "na nota que falta" : `em cada uma das ${k} notas que faltam`} para fechar média 7.`};
+    return {state:"warn", short:"vai para reposição/final", msg:"Mesmo com 10 no que falta não fecha 7 direto. Ainda dá para passar na reposição ou na final."};
+  }
+  let media = corta1(soma / 3), usouRep = false;
+  const menor = Math.min(...ns);
+  if (rep != null && media >= 4 && media < 7 && rep > menor) { media = corta1((soma - menor + rep) / 3); usouRep = true; }
+  if (media >= 7) return {state:"ok", short:`aprovado · ${fmt(media)}`, msg:`Aprovado com média ${fmt(media)}${usouRep ? " (com a reposição no lugar da menor nota)" : ""}.`};
+  const F = sobe1(12 - media);
+  if (fin != null) {
+    const mf = corta1((media + fin) / 2);
+    return mf >= 6 ? {state:"ok", short:`aprovado na final · ${fmt(mf)}`, msg:`Aprovado na final: (${fmt(media)} + ${fmt(fin)}) ÷ 2 = ${fmt(mf)}.`}
+                   : {state:"fail", short:`reprovado · ${fmt(mf)}`, msg:`Média depois da final: ${fmt(mf)}. Precisava de 6.`};
+  }
+  const partes = [usouRep ? `Média com a reposição: ${fmt(media)}.` : `Média das 3 notas: ${fmt(media)}.`];
+  if (rep == null && media >= 4) { const X = sobe1(21 - (soma - menor)); if (X <= 10) partes.push(`Na reposição (substitui a menor, ${fmt(menor)}) precisa de ${fmt(X)} para fechar 7.`); }
+  else if (rep == null) partes.push("Média abaixo de 4: pela regra, não tem reposição.");
+  partes.push(F <= 10 ? `Se for para a final, precisa de ${fmt(F)}.` : "Nem com 10 na final chega a 6.");
+  return {state: F <= 10 ? "need" : "fail", short: F <= 10 ? `final: precisa de ${fmt(F)}` : "não alcança", msg: partes.join(" ")};
+}
+function calcB(av, s1, s2, avs){
+  const bonus = Math.min(1, s1 || 0) + Math.min(1, s2 || 0);
+  const sim = s1 == null && s2 == null ? " Cada simulado pode somar até 1 ponto." : ` Já tem ${fmt(bonus)} de simulado.`;
+  const notas = [av, avs].filter(v => v != null);
+  if (!notas.length) { const p = sobe1(Math.max(0, 6 - bonus)); return {state: p <= 0 ? "ok" : "need", short:`prova: precisa de ${fmt(p)}`, msg:`Precisa de ${fmt(p)} na prova para fechar 6.` + sim}; }
+  const melhor = Math.max(...notas), nota = Math.min(10, melhor + bonus);
+  if (nota >= 6) return {state:"ok", short:`aprovado · ${fmt(nota)}`, msg:`Aprovado com ${fmt(nota)} (${avs != null && avs >= (av ?? -1) ? "substitutiva" : "prova"} ${fmt(melhor)} + ${fmt(bonus)} de simulado).`};
+  if (avs == null) { const X = sobe1(6 - bonus); return {state:"need", short:`substitutiva: precisa de ${fmt(X)}`, msg:`Ficou com ${fmt(nota)}. Na substitutiva (entra no lugar da prova) precisa de ${fmt(X)} para fechar 6.`}; }
+  return {state:"fail", short:`reprovado · ${fmt(nota)}`, msg:`Nota final ${fmt(nota)}. Precisava de 6.`};
+}
+const COLS_A = [["n1","1ª nota",10],["n2","2ª nota",10],["n3","3ª nota",10],["rep","Reposição",10],["fin","Final",10]];
+const COLS_B = [["av","Prova",10],["s1","Simulado 1",1],["s2","Simulado 2",1],["avs","Substit.",10]];
+const num = v => { if (v == null || String(v).trim() === "") return null; const n = Number(String(v).replace(",", ".")); return isFinite(n) ? n : NaN; };
+const mostra = v => v == null ? "" : String(v).replace(".", ",");
+const resultado = g => g.inst === "Faculdade B" ? calcB(g.av, g.s1, g.s2, g.avs) : calcA(g.n1, g.n2, g.n3, g.rep, g.fin);
+function cartaoNota(g){
+  const r = resultado(g), cols = g.inst === "Faculdade B" ? COLS_B : COLS_A;
+  return `<article class="grade ${r.state}" data-g="${g.id}">
+    <div class="gh"><b>${esc(g.disc)}</b><span class="pill ${r.state}">${esc(r.short)}</span></div>
+    <div class="gin${g.inst === "Faculdade B" ? " b" : ""}">${cols.map(([k, label, max]) =>
+      `<label class="${["rep","fin","avs"].includes(k) ? "opt" : ""}">${label}<input type="text" inputmode="decimal" data-k="${k}" data-max="${max}" value="${esc(mostra(g[k]))}" placeholder="–" aria-label="${esc(g.disc)}: ${label}"></label>`).join("")}</div>
+    <p class="gmsg">${esc(r.msg)}</p>
+  </article>`;
+}
+function renderNotas(){
+  $("notas").innerHTML = ["Faculdade A", "Faculdade B"].map(inst =>
+    `<section class="group"><h2>${inst} · média ${inst === "Faculdade A" ? "7" : "6"}</h2>${grades.filter(g => g.inst === inst).map(cartaoNota).join("")}</section>`).join("");
+}
+$("notas").addEventListener("input", e => {
+  const inp = e.target.closest("input[data-k]"); if (!inp) return;
+  const card = inp.closest("[data-g]"), g = grades.find(g => g.id === +card.dataset.g), v = num(inp.value);
+  const ruim = v !== null && (isNaN(v) || v < 0 || v > +inp.dataset.max);
+  inp.classList.toggle("bad", ruim);
+  if (ruim) return;
+  g[inp.dataset.k] = v;
+  const r = resultado(g);   // atualiza só o cartão, sem redesenhar (para não perder o cursor)
+  card.className = "grade " + r.state;
+  const pill = card.querySelector(".pill"); pill.className = "pill " + r.state; pill.textContent = r.short;
+  card.querySelector(".gmsg").textContent = r.msg;
+});
+
+/* =========================================================
+   J) ABAS E INÍCIO
+   ========================================================= */
+const ABAS = ["agenda", "semana", "metas", "novidades", "notas"];
+function mostrarAba(qual){
+  if (!ABAS.includes(qual)) qual = "agenda";
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === qual)));
+  ABAS.forEach(a => $("view-" + a).hidden = a !== qual);
+}
+document.querySelector("nav.tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) mostrarAba(b.dataset.tab); });
+
+function tudo(){ resumo(); renderAgenda(); renderSemana(); renderMetas(); renderPend(); renderMails(); }
+$("reset").addEventListener("click", () => { carregarExemplo(); semanaOffset = 0; tudo(); renderNotas(); toast("Exemplo restaurado"); });
+
+aplicarTema();
+cabecalho();
+carregarExemplo();
+tudo();
+renderNotas();
+mostrarAba(location.hash.slice(1));   // abre direto numa aba com #semana, #metas, #novidades ou #notas
+</script>
+</body>
+</html>

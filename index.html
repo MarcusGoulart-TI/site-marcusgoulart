@@ -128,7 +128,7 @@
   .fatos{display:grid;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3)}
   .fato{display:flex;gap:calc(var(--u)*2);align-items:baseline;border-bottom:1px solid var(--linha);padding-bottom:calc(var(--u)*2)}
   .fato span:first-child{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);min-width:110px}
-  .sobre-grid p{font-size:18px;margin-bottom:calc(var(--u)*2)}
+  .sobre-grid p:not(.rotulo){font-size:18px;margin-bottom:calc(var(--u)*2)}
 
   #contato{text-align:center}
   #contato h2{margin:0 auto calc(var(--u)*2)}
@@ -140,6 +140,34 @@
 
   footer{border-top:1px solid var(--linha);padding:calc(var(--u)*4) 0;font-size:14px;color:var(--muted)}
   footer .wrap{display:flex;justify-content:space-between;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
+  /* ===== celular ===== */
+  /* deixa as colunas encolherem: sem isto, a barra de endereço dos cards empurra a página para fora da tela */
+  .hero-grid>*,.cases>*,.case>*,.servicos>*,.sobre-grid>*,.browser .stats>*{min-width:0}
+  .cases{grid-template-columns:minmax(0,1fr)}
+  .browser .bar span{min-width:0}
+  .case h3,.case dd,.fato span,.canais>*{overflow-wrap:anywhere}
+  @media(max-width:600px){
+    .wrap{padding:0 calc(var(--u)*2.5)}
+    section{padding:calc(var(--u)*8) 0}
+    .hero{padding:calc(var(--u)*6) 0 calc(var(--u)*8)}
+    .rotulo{letter-spacing:.2em}
+    .nav{height:64px;gap:12px}
+    .nav .btn{flex:none}
+    .logo{min-width:0}
+    .cases,.servicos{margin-top:calc(var(--u)*4)}
+    .case,.serv{padding:calc(var(--u)*2.5)}
+    .browser .body{padding:calc(var(--u)*2)}
+    .browser .stats:not([style]){grid-template-columns:repeat(2,1fr)}
+    .fato{flex-direction:column;gap:4px}
+    .bloco{max-width:128px;margin-left:64px}
+    .bloco::before{left:-32px;width:32px;height:64px}
+    .bloco::after{left:-64px;width:32px;height:32px}
+    .ctas .btn,.case .btn,#contato .btn{width:100%;justify-content:center}
+  }
+  @media(max-width:350px){
+    .logo .nome{font-size:13px;letter-spacing:.04em}
+    .nav .btn{padding:10px 12px;font-size:13px}
+  }
 </style>
 </head>
 <body>

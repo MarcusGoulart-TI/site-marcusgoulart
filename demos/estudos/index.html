@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Estudos com IA · Demonstração</title>
+<meta name="description" content="Demonstração de um painel de estudos gerado por IA a partir do material da aula.">
+<style>
+/* =========================================================
+   DEMO · Painel de estudos com IA
+   Tudo neste arquivo: estilo (aqui), telas (HTML abaixo) e
+   comportamento (JavaScript no fim). Não usa internet.
+   Para trocar o conteúdo, edite o bloco "CONTEÚDO DA DEMO"
+   no JavaScript.
+   ========================================================= */
+:root{
+  --bg:#FBF3F2; --surface:#FFFFFF; --ink:#2E1A1F; --muted:#6F555B; --line:#EEDCDD;
+  --head:#7A2E3E; --on-head:#FBF3F2; --strong:#7A2E3E; --on-strong:#FBF3F2;
+  --acc:#E7A6AE; --on-acc:#4A1C26; --soft:#F6E1E3;
+  --prova:#7A5000; --prova-bg:#FFF3C4;
+  --ok:#23744F; --warn:#A8530A; --bad:#B4233C;
+  --strip:#2E1A1F; --on-strip:#F6E1E3;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171A; --surface:#24282D; --ink:#E8EAED; --muted:#A3A9B0; --line:#33383E;
+  --head:#1F2226; --on-head:#E8EAED; --strong:#6FD3B0; --on-strong:#0B2A20;
+  --acc:#6FD3B0; --on-acc:#0B2A20; --soft:#1E3A31;
+  --prova:#F2C14E; --prova-bg:#3A2F10;
+  --ok:#6FCF9F; --warn:#F0A35A; --bad:#FF7A8F;
+  --strip:#0D0E10; --on-strip:#A3A9B0;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171A; --surface:#24282D; --ink:#E8EAED; --muted:#A3A9B0; --line:#33383E;
+  --head:#1F2226; --on-head:#E8EAED; --strong:#6FD3B0; --on-strong:#0B2A20;
+  --acc:#6FD3B0; --on-acc:#0B2A20; --soft:#1E3A31;
+  --prova:#F2C14E; --prova-bg:#3A2F10;
+  --ok:#6FCF9F; --warn:#F0A35A; --bad:#FF7A8F;
+  --strip:#0D0E10; --on-strip:#A3A9B0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,.flash:focus-visible{outline:3px solid var(--strong);outline-offset:2px;border-radius:10px}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+p{margin:0}
+
+/* faixa da demonstração */
+.strip{background:var(--strip);color:var(--on-strip);font-size:.78rem;text-align:center;padding:6px 16px;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+.strip a{color:inherit;font-weight:700}
+
+/* cabeçalho */
+.head{position:sticky;top:0;z-index:5;background:var(--head);color:var(--on-head)}
+.head .in{max-width:720px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.head h1{font-size:1.3rem;font-weight:800;letter-spacing:-.01em}
+.head small{display:block;opacity:.85;font-size:.82rem;font-weight:400}
+.voltar{border:1.5px solid currentColor;background:none;color:var(--on-head);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.88rem;white-space:nowrap}
+
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.home-grid,.home-grid>.col{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.home-grid>.col:last-child{order:-1}
+.lbl{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.btn{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.btn.main{background:var(--strong);border-color:var(--strong);color:var(--on-strong)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* início */
+.hero{background:var(--acc);color:var(--on-acc);border-radius:18px;padding:18px;display:grid;gap:10px}
+.hero .t{font-weight:800;font-size:1.3rem;line-height:1.2}
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px}
+.hero button{background:var(--on-acc);color:var(--acc);border:none;border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem}
+.how{display:flex;gap:12px;align-items:center;text-align:left;background:var(--soft);border:none;border-radius:16px;padding:14px;width:100%}
+.how b{display:block}
+.how svg{flex:0 0 auto}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem;display:flex;gap:8px;align-items:center}
+.tab i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px var(--surface)}
+.tab[aria-selected="true"]{background:var(--strong);border-color:var(--strong);color:var(--on-strong)}
+.aulas{display:grid;gap:12px}
+.aula{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.aula summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;cursor:pointer}
+.aula summary::-webkit-details-marker{display:none}
+.num{width:44px;height:44px;border-radius:12px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-weight:800;font-size:1.05rem}
+.aula .tt{font-weight:700;line-height:1.25}
+.aula .dt{font-size:.82rem;color:var(--muted)}
+.chev{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;transition:transform .2s}
+.aula[open] .chev{transform:rotate(180deg)}
+.aula .body{padding:0 14px 14px;display:grid;gap:12px}
+.prova{background:var(--prova-bg);border-left:4px solid var(--prova);border-radius:8px;padding:10px 12px;font-size:.92rem}
+.prova b{display:block;color:var(--prova);font-size:.72rem;letter-spacing:.08em;margin-bottom:2px}
+.prova ul{margin:0;padding-left:18px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:.92rem;background:var(--bg);text-align:left}
+.lk svg{width:20px;height:20px;flex:0 0 auto;stroke:var(--strong);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lk:disabled{opacity:.45;cursor:default;font-weight:400}
+.note{font-size:.85rem;color:var(--muted)}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;text-align:left;min-height:96px}
+.sc svg{width:26px;height:26px;stroke:var(--strong);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sc b{font-size:1.02rem}
+.sc span{font-size:.85rem;color:var(--muted)}
+
+/* resumo da aula */
+.resumo h3{font-size:1.02rem;margin-top:4px}
+.resumo ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.resumo p{max-width:65ch}
+
+/* como funciona */
+.steps{display:grid;gap:10px;counter-reset:s}
+.step{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--strong);color:var(--on-strong);display:grid;place-items:center;font-weight:800}
+.step b{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border-radius:999px;padding:3px 10px;font-size:.82rem;font-weight:700;background:var(--soft);border:1px solid var(--line)}
+
+/* animação */
+.anim-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px}
+.stage svg{display:block;width:100%;height:auto}
+.etapa h2{font-size:1.1rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.etapa h2 .n{font-size:.82rem;color:var(--muted);font-weight:700}
+.obs{background:var(--prova-bg);border-left:4px solid var(--prova);border-radius:8px;padding:8px 10px;font-size:.94rem}
+.obs b{color:var(--prova)}
+.dots{display:grid;grid-auto-flow:column;gap:5px}
+.dots button{height:8px;border:none;border-radius:4px;background:var(--line);padding:0}
+.dots button.on{background:var(--strong)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.88rem;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--strong);border-color:var(--strong);color:var(--on-strong);font-weight:700}
+.player{display:flex;gap:8px;align-items:center}
+.player .main{flex:1}
+
+/* flashcards */
+.flash{perspective:1200px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr)}
+.flash .inner{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;min-width:0;grid-template-columns:minmax(0,1fr);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 18px;display:grid;align-content:space-between;gap:16px;min-height:240px}
+.face.back{transform:rotateY(180deg);background:var(--soft)}
+.face .topic{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--strong);font-weight:700}
+.face .txt{font-weight:700;font-size:1.25rem;line-height:1.3}
+.face.back .txt{font-weight:400;font-size:1.05rem}
+.face .hint{font-size:.85rem;color:var(--muted)}
+.answer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer .no{border-color:var(--bad);color:var(--bad)}
+.answer .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.prog{height:6px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--strong);transition:width .3s}
+
+/* simulado */
+.qtag{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.qtext{font-size:1.06rem;font-weight:700}
+.opts{display:grid;gap:8px}
+.opts button{display:flex;gap:10px;text-align:left;align-items:flex-start;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;min-height:44px}
+.opts button .l{font-weight:700;color:var(--muted);min-width:1.3em}
+.opts button[aria-pressed="true"]{border-color:var(--strong);background:var(--soft);font-weight:700}
+.nav{display:flex;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1}
+.big{font-weight:800;font-size:3rem;line-height:1}
+.big.hi{color:var(--ok)}.big.mid{color:var(--warn)}.big.lo{color:var(--bad)}
+.bar .l{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
+.track{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;border-radius:99px}
+.rev .item{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px;font-size:.95rem}
+.ans-bad{color:var(--bad)}.ans-ok{color:var(--ok)}
+
+/* discursiva */
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);resize:vertical;line-height:1.55}
+.fb h3{font-size:1rem}
+.fb ul{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}
+.fb.ok h3{color:var(--ok)}.fb.miss h3{color:var(--warn)}.fb.err h3{color:var(--bad)}
+.rewrite{background:var(--soft);border-radius:10px;padding:12px 14px}
+.crit{display:grid;gap:8px}
+.crit label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.crit input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--strong);flex:0 0 auto}
+
+.foot{text-align:center;font-size:.8rem;color:var(--muted);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
+
+@media (min-width:900px){
+  .head .in,.wrap{max-width:1040px}
+  .home-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+  .home-grid>.col:last-child{order:0}
+  .links{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .anim-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+  .nav{position:static}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="strip">Demonstração · feito por <a href="https://marcusgoulart.pages.dev" target="_blank" rel="noopener">Marcus Goulart — Tech Studio</a></div>
+
+<header class="head"><div class="in">
+  <button class="voltar" id="backBtn" hidden aria-label="Voltar">◀ Voltar</button>
+  <div style="min-width:0"><h1 id="hTitle">Oi, Ana</h1><small id="hSub"></small></div>
+</div></header>
+
+<main>
+
+<!-- ============ TELA: INÍCIO (painel) ============ -->
+<section class="wrap view" data-view="inicio">
+  <button class="how" data-go="como">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><rect x="3" y="15" width="18" height="6" rx="2"/></svg>
+    <span><b>Como funciona</b><span class="muted" style="font-size:.9rem">Você envia a aula, o sistema monta o material. Toque para ver.</span></span>
+  </button>
+  <div class="home-grid">
+    <div class="col">
+      <div style="display:grid;gap:12px">
+        <span class="lbl">Minhas disciplinas</span>
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="aulas" id="aulas"></div>
+      </div>
+    </div>
+    <div class="col">
+      <section class="hero" aria-label="Continuar estudando">
+        <span class="lbl" style="color:inherit;opacity:.85">Continuar estudando · Biologia Celular</span>
+        <div class="t">Aula 1: Membrana plasmática e transporte</div>
+        <div class="acts"><button data-go="flashcards">Revisar flashcards</button><button data-go="animacao">Ver animação</button></div>
+      </section>
+      <section style="display:grid;gap:10px">
+        <span class="lbl">Treinar para a prova</span>
+        <div class="shortcuts">
+          <button class="sc" data-go="simulado"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>Simulado</b><span>5 questões com correção</span></button>
+          <button class="sc" data-go="discursiva"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg><b>Discursiva</b><span>Escreva e veja a correção</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TELA: COMO FUNCIONA ============ -->
+<section class="wrap view" data-view="como" hidden>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><b>Você envia a aula</b><p class="muted">Pelo celular, logo depois da aula. Pode mandar tudo junto.</p>
+      <div class="chips"><span class="chip">Áudio da aula</span><span class="chip">Slides</span><span class="chip">PDF</span><span class="chip">Foto das anotações</span></div></div></div>
+    <div class="step"><span class="n">2</span><div><b>A IA organiza o conteúdo</b><p class="muted">Transcreve o áudio, cruza com os slides e separa o que o professor disse que cai na prova.</p></div></div>
+    <div class="step"><span class="n">3</span><div><b>O sistema gera o material</b><p class="muted">Cada aula vira um pacote de estudo.</p>
+      <div class="chips"><span class="chip">Resumo</span><span class="chip">Animação em câmera lenta</span><span class="chip">Flashcards</span><span class="chip">Questões de prova</span></div></div></div>
+    <div class="step"><span class="n">4</span><div><b>A aula aparece no painel</b><p class="muted">Organizada por disciplina. Na hora de estudar: simulado com nota por assunto e treino de discursivas com correção.</p></div></div>
+  </div>
+  <div class="card">
+    <b>Nesta demonstração</b>
+    <p class="muted">Nada é enviado nem processado: a aula de exemplo (Membrana plasmática) já está pronta para você explorar. A estudante e as disciplinas são fictícias.</p>
+    <div><button class="btn main" data-go="aula">Abrir a aula de exemplo</button></div>
+  </div>
+</section>
+
+<!-- ============ TELA: AULA (resumo) ============ -->
+<section class="wrap view" data-view="aula" hidden>
+  <div class="links" id="aulaLinks"></div>
+  <article class="card resumo" id="resumo"></article>
+</section>
+
+<!-- ============ TELA: ANIMAÇÃO ============ -->
+<section class="wrap view" data-view="animacao" hidden>
+  <div class="anim-grid">
+    <div style="display:grid;gap:12px">
+      <div class="stage"><svg id="anim" viewBox="0 0 360 250" role="img" aria-label="Animação do transporte pela membrana"></svg></div>
+      <div class="player">
+        <button class="btn" id="aPrev" aria-label="Etapa anterior">◀</button>
+        <button class="btn main" id="aPlay">❚❚ Pausar</button>
+        <button class="btn" id="aNext" aria-label="Próxima etapa">▶</button>
+      </div>
+      <div><div class="lbl" style="margin-bottom:6px">Velocidade</div><div class="seg" id="speed"></div></div>
+    </div>
+    <section class="card etapa" aria-live="polite">
+      <h2><span class="n" id="eN"></span><span id="eT"></span></h2>
+      <p id="eTx"></p>
+      <div class="obs" id="eObs"></div>
+      <div class="dots" id="dots"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ============ TELA: FLASHCARDS ============ -->
+<section class="wrap view" data-view="flashcards" hidden>
+  <div class="row" style="justify-content:space-between"><span class="muted" id="fLeft"></span><span class="muted" id="fScore"></span></div>
+  <div class="prog"><i id="fProg" style="width:0"></i></div>
+  <div id="fArea"></div>
+  <p class="note">Toque no cartão para virar. "Errei" devolve o cartão para o fim da fila, como na repetição espaçada.</p>
+</section>
+
+<!-- ============ TELA: SIMULADO ============ -->
+<section class="wrap view" data-view="simulado" hidden>
+  <div id="sExam" style="display:grid;gap:14px">
+    <div class="prog"><i id="sProg" style="width:0"></i></div>
+    <div class="card">
+      <div class="qtag" id="sTag"></div>
+      <div class="qtext" id="sQ"></div>
+      <div class="opts" id="sOpts"></div>
+    </div>
+    <p class="note" id="sWarn"></p>
+    <div class="nav"><button class="btn" id="sPrev">◀ Anterior</button><button class="btn main" id="sNext">Próxima ▶</button></div>
+  </div>
+  <div id="sResult" hidden style="display:grid;gap:16px"></div>
+</section>
+
+<!-- ============ TELA: DISCURSIVA ============ -->
+<section class="wrap view" data-view="discursiva" hidden>
+  <div class="card">
+    <div class="lbl" style="color:var(--strong)">Explique · Biologia Celular · Aula 1</div>
+    <div class="qtext" id="dQ"></div>
+    <label for="dAns" class="note">Sua resposta</label>
+    <textarea id="dAns" placeholder="Escreva como se fosse na prova, em texto corrido."></textarea>
+    <div class="row" style="justify-content:space-between"><span class="note" id="dCount">0 palavras</span><button class="btn main" id="dGo">Ver correção</button></div>
+  </div>
+  <div class="card" id="dSelf" hidden>
+    <h3 style="font-size:1.05rem">Confira sua resposta</h3>
+    <p class="note">Marque os pontos que a sua resposta cobriu. Cada um vale 2,5.</p>
+    <div class="crit" id="dCrit"></div>
+    <p><b>Sua nota estimada: <span id="dNota">0</span> de 10</b></p>
+  </div>
+  <div class="card" id="dExample" hidden></div>
+</section>
+
+</main>
+
+<p class="foot">O material de estudo deste sistema é gerado com IA (Claude) a partir do conteúdo da aula. Estudante e disciplinas desta página são fictícias.</p>
+
+<script>
+/* =========================================================
+   CONTEÚDO DA DEMO
+   Tudo o que aparece na tela vem daqui. Para mudar um texto,
+   uma questão ou um flashcard, edite só este bloco.
+   ========================================================= */
+const ESTUDANTE = 'Ana';
+
+const DISCIPLINAS = [
+  {nome:'Biologia Celular', cor:'#7A2E3E', corNoite:'#6FD3B0', aulas:[
+    {num:1, tema:'Membrana plasmática e transporte', data:'Aula de exemplo completa', completa:true,
+     prova:['Diferença entre transporte passivo e ativo','Bomba de sódio e potássio (3 Na⁺ para fora, 2 K⁺ para dentro)','Hemácia em meio hipotônico e hipertônico']},
+    {num:2, tema:'Mitocôndria e respiração celular', data:'Só o título nesta demonstração', completa:false, prova:[]}
+  ]},
+  {nome:'Fisiologia', cor:'#0E7490', corNoite:'#5ec4dc', aulas:[
+    {num:1, tema:'Potencial de ação no neurônio', data:'Só o título nesta demonstração', completa:false,
+     prova:['Repouso perto de −70 mV','Despolarização: entrada de Na⁺','Repolarização: saída de K⁺']}
+  ]}
+];
+
+const RESUMO = `
+  <div class="lbl">Resumo da aula</div>
+  <h2 style="font-size:1.25rem">Membrana plasmática e transporte</h2>
+  <p>A membrana plasmática separa o interior da célula do meio externo e controla o que entra e o que sai. Ela é <b>semipermeável</b>: deixa algumas substâncias passarem livremente e barra outras.</p>
+  <h3>Estrutura: mosaico fluido</h3>
+  <ul>
+    <li>Base de <b>fosfolipídios</b> em duas camadas (bicamada).</li>
+    <li>A cabeça do fosfolipídio é <b>hidrofílica</b> (gosta de água) e fica voltada para fora e para dentro da célula; as caudas são <b>hidrofóbicas</b> e ficam no meio.</li>
+    <li><b>Proteínas</b> ficam inseridas na bicamada e se movem lateralmente. Algumas formam canais ou funcionam como carregadoras.</li>
+  </ul>
+  <h3>Transporte passivo (sem gasto de energia)</h3>
+  <ul>
+    <li>Sempre <b>a favor do gradiente</b>: do lado mais concentrado para o menos concentrado.</li>
+    <li><b>Difusão simples</b>: moléculas pequenas e apolares (O₂, CO₂) atravessam direto pela bicamada.</li>
+    <li><b>Difusão facilitada</b>: moléculas maiores ou com carga (glicose, íons) passam por uma proteína canal ou carregadora.</li>
+    <li><b>Osmose</b>: passagem de <b>água</b> do meio menos concentrado em soluto (hipotônico) para o mais concentrado (hipertônico).</li>
+  </ul>
+  <h3>Transporte ativo (com gasto de ATP)</h3>
+  <ul>
+    <li>Leva a substância <b>contra o gradiente</b>.</li>
+    <li><b>Bomba de sódio e potássio</b>: a cada ATP, joga <b>3 Na⁺ para fora</b> e traz <b>2 K⁺ para dentro</b>. Mantém o interior da célula negativo em relação ao exterior.</li>
+    <li>Transporte em bloco: <b>endocitose</b> (a célula engloba material em vesículas) e <b>exocitose</b> (vesículas se fundem à membrana e liberam o conteúdo).</li>
+  </ul>
+  <div class="prova"><b>O PROFESSOR DISSE QUE CAI NA PROVA</b>
+    <ul><li>Hemácia em água destilada (hipotônica) ganha água e sofre hemólise; em meio hipertônico perde água e murcha.</li><li>Saber dizer qual transporte gasta ATP.</li></ul>
+  </div>`;
+
+/* Flashcards: f = frente (pergunta), b = verso (resposta), t = assunto */
+const CARTOES = [
+  {t:'Estrutura', f:'O que diz o modelo do mosaico fluido?', b:'A membrana é uma bicamada de fosfolipídios com proteínas inseridas, que se movem lateralmente. Por isso "fluido".'},
+  {t:'Transporte passivo', f:'Difusão simples x difusão facilitada?', b:'As duas vão a favor do gradiente e não gastam ATP. A facilitada precisa de uma proteína (canal ou carregadora); a simples atravessa direto a bicamada.'},
+  {t:'Osmose', f:'O que é osmose?', b:'Passagem de água pela membrana, do meio menos concentrado em soluto (hipotônico) para o mais concentrado (hipertônico).'},
+  {t:'Transporte ativo', f:'O que faz a bomba de sódio e potássio?', b:'A cada ATP, leva 3 Na⁺ para fora e 2 K⁺ para dentro da célula, contra o gradiente.'},
+  {t:'Osmose', f:'Hemácia em água destilada: o que acontece?', b:'A água é hipotônica em relação à hemácia: a água entra por osmose, a célula incha e pode romper (hemólise).'},
+  {t:'Transporte em bloco', f:'Endocitose x exocitose?', b:'Endocitose: a célula engloba material em vesículas (fagocitose, pinocitose). Exocitose: vesículas se fundem à membrana e liberam o conteúdo para fora.'}
+];
+
+/* Simulado: o = alternativas, a = índice da certa (0 = A), e = explicação */
+const QUESTOES = [
+  {assunto:'Transporte ativo', q:'Qual destes transportes gasta ATP?', o:['Difusão simples','Osmose','Difusão facilitada','Bomba de sódio e potássio','Difusão do O₂ pela bicamada'], a:3,
+   e:'A bomba de Na⁺/K⁺ leva íons contra o gradiente, por isso precisa de ATP. Os outros são transporte passivo.'},
+  {assunto:'Osmose', q:'Uma hemácia é colocada numa solução hipertônica. O que acontece?', o:['Ganha água e rompe','Perde água e murcha','Não muda de volume','Ganha sódio por transporte ativo','Faz fagocitose da solução'], a:1,
+   e:'No meio hipertônico há mais soluto fora: a água sai da célula por osmose e a hemácia murcha.'},
+  {assunto:'Transporte passivo', q:'O gás oxigênio (O₂), pequeno e apolar, atravessa a membrana por:', o:['Difusão simples','Bomba de sódio e potássio','Exocitose','Difusão facilitada por canal','Pinocitose'], a:0,
+   e:'Moléculas pequenas e apolares passam direto pela bicamada de fosfolipídios, a favor do gradiente.'},
+  {assunto:'Transporte ativo', q:'A cada ciclo, a bomba de sódio e potássio:', o:['Leva 2 Na⁺ para fora e 3 K⁺ para dentro','Leva 3 Na⁺ para dentro e 2 K⁺ para fora','Leva 3 Na⁺ para fora e 2 K⁺ para dentro','Troca 1 Na⁺ por 1 K⁺ sem gastar energia','Só transporta água'], a:2,
+   e:'3 Na⁺ saem e 2 K⁺ entram, com gasto de 1 ATP. Isso ajuda a manter o interior da célula negativo.'},
+  {assunto:'Estrutura', q:'Na bicamada de fosfolipídios:', o:['As caudas hidrofóbicas ficam voltadas para a água','As cabeças hidrofílicas ficam no meio da membrana','As cabeças hidrofílicas ficam voltadas para os meios aquosos e as caudas para o meio','Não há proteínas','Os fosfolipídios não se movem'], a:2,
+   e:'A parte que gosta de água (cabeça) fica em contato com o meio externo e o citoplasma; as caudas fogem da água e ficam no meio.'}
+];
+
+/* Discursiva: critérios de correção + um exemplo de resposta corrigida pela IA */
+const DISCURSIVA = {
+  q:'Explique por que uma hemácia colocada em água destilada sofre hemólise.',
+  criterios:[
+    'Diz que a água destilada é hipotônica em relação à hemácia (menos soluto fora).',
+    'Explica que a água entra na célula por osmose.',
+    'Diz que a hemácia incha porque não tem parede celular para resistir.',
+    'Conclui que a membrana rompe e o conteúdo extravasa (hemólise).'
+  ],
+  exemplo:{
+    resposta:'A hemácia estoura porque a água entra nela, já que a água destilada não tem sal.',
+    nota:5,
+    acertos:['Disse que a água entra na célula.','Relacionou a falta de sal com a entrada de água.'],
+    faltou:['Usar os termos "hipotônica" e "osmose".','Explicar que a célula animal não tem parede celular.'],
+    erros:['Nenhum erro de conceito.'],
+    reescrita:'A água destilada é hipotônica em relação à hemácia, ou seja, tem menos soluto do que o citoplasma. Por osmose, a água passa do meio menos concentrado para o mais concentrado e entra na célula. Como a hemácia não tem parede celular, ela incha até a membrana romper, e o conteúdo extravasa: isso é a hemólise.',
+    dica:'Comece definindo o tipo de meio (hipo ou hipertônico) e só depois descreva o movimento da água.'
+  }
+};
+
+/* =========================================================
+   COMPORTAMENTO (não precisa mexer para trocar conteúdo)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const IC = {
+  res:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>',
+  anim:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>',
+  flash:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>',
+  sim:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+};
+const isDark = () => matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+
+/* ---------- Navegação entre telas (usa o # do endereço) ---------- */
+const TITULOS = {
+  inicio:['Oi, '+ESTUDANTE, ''],
+  como:['Como funciona','Do material da aula ao painel'],
+  aula:['Membrana plasmática','Biologia Celular · Aula 1'],
+  animacao:['Animação','Transporte pela membrana, em câmera lenta'],
+  flashcards:['Flashcards','Biologia Celular · Aula 1'],
+  simulado:['Simulado','Biologia Celular · 5 questões'],
+  discursiva:['Discursiva','Treino com correção']
+};
+function mostrar(){
+  const v = (location.hash.replace('#','') || 'inicio');
+  const view = TITULOS[v] ? v : 'inicio';
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.dataset.view !== view);
+  $('hTitle').textContent = TITULOS[view][0];
+  $('hSub').textContent = view === 'inicio'
+    ? new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})
+    : TITULOS[view][1];
+  $('backBtn').hidden = view === 'inicio';
+  anim.ativa(view === 'animacao');
+  if (view === 'flashcards' && !flash.iniciado) flash.iniciar();
+  if (view === 'simulado' && !sim.iniciado) sim.iniciar();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go]');
+  if (b && !b.disabled) location.hash = b.dataset.go;
+});
+$('backBtn').onclick = () => {
+  const v = location.hash.replace('#','');
+  location.hash = ['animacao','flashcards'].includes(v) ? 'aula' : 'inicio';
+};
+addEventListener('hashchange', mostrar);
+
+/* ---------- Painel: abas de disciplina e lista de aulas ---------- */
+let discAtual = 0;
+function painel(){
+  const tabs = $('tabs'); tabs.innerHTML = '';
+  DISCIPLINAS.forEach((d,i) => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.setAttribute('role','tab'); b.setAttribute('aria-selected', i === discAtual);
+    b.innerHTML = `<i style="background:${isDark()?d.corNoite:d.cor}"></i>${d.nome} · ${d.aulas.length}`;
+    b.onclick = () => { discAtual = i; painel(); };
+    tabs.appendChild(b);
+  });
+  const d = DISCIPLINAS[discAtual];
+  $('aulas').innerHTML = d.aulas.map((a,i) => `
+    <details class="aula"${i===0?' open':''}>
+      <summary><span class="num">${String(a.num).padStart(2,'0')}</span>
+        <span style="min-width:0"><span class="tt">${a.tema}</span><br><span class="dt">Aula ${a.num} · ${a.data}</span></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="body">
+        ${a.prova.length ? `<div class="prova"><b>CAI NA PROVA</b><ul>${a.prova.map(p=>`<li>${p}</li>`).join('')}</ul></div>` : ''}
+        <div class="links">${linksAula(a.completa)}</div>
+        ${a.completa ? '' : '<span class="note">Nesta demonstração, só a aula de Membrana plasmática está completa.</span>'}
+      </div>
+    </details>`).join('');
+}
+function linksAula(ok){
+  const L = [['aula','res','Resumo'],['animacao','anim','Animação'],['flashcards','flash','Flashcards'],['simulado','sim','Questões']];
+  return L.map(([go,ic,t]) => `<button class="lk" ${ok?`data-go="${go}"`:'disabled'}>${IC[ic]}${t}</button>`).join('');
+}
+$('aulaLinks').innerHTML = linksAula(true).replace('data-go="aula"','disabled');
+$('resumo').innerHTML = RESUMO;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', painel);
+
+/* ---------- Animação em câmera lenta (desenho em SVG) ---------- */
+const anim = (() => {
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ETAPAS = [
+    {t:'A membrana', x:'A membrana é uma bicamada de fosfolipídios: cabeças (bolinhas) voltadas para a água dos dois lados e caudas no meio. Ela se mexe o tempo todo: é um mosaico fluido.', o:'as cabeças balançando. Em cima fica o meio externo; embaixo, o citoplasma.'},
+    {t:'Difusão simples', x:'O O₂ é pequeno e apolar: atravessa direto pela bicamada, do lado com mais O₂ (fora) para o lado com menos (dentro). Não gasta energia.', o:'as bolinhas azuis só descem, nunca sobem: sempre a favor do gradiente.'},
+    {t:'Difusão facilitada', x:'A glicose é grande demais para passar pela bicamada. Ela entra por uma proteína carregadora, ainda a favor do gradiente e sem gastar ATP.', o:'a glicose (hexágono) só passa pela proteína, nunca pelo meio dos fosfolipídios.'},
+    {t:'Transporte ativo', x:'A bomba de sódio e potássio gasta 1 ATP para levar 3 Na⁺ para fora e trazer 2 K⁺ para dentro, contra o gradiente.', o:'primeiro sobem os 3 Na⁺ (laranja), depois descem os 2 K⁺ (roxo). O ATP vira ADP a cada volta.'}
+  ];
+  const VEL = [[1,'1x'],[0.5,'0,5x'],[0.25,'0,25x (câmera lenta)']];
+  let etapa = 0, vel = 0.5, tocando = !reduz, ativa = false, t = 0, ultimo = null, auto = null;
+  const svg = $('anim');
+  const cores = () => isDark()
+    ? {fundo:'#1B1E22', fora:'#1E2A33', dentro:'#2A2320', cab:'#E7A6AE', cauda:'#8C7A6A', prot:'#5ec4dc', txt:'#E8EAED', o2:'#7FB8FF', gli:'#F2C14E', na:'#F0A35A', k:'#B79CFF'}
+    : {fundo:'#FFFFFF', fora:'#EAF3F8', dentro:'#FBEFE6', cab:'#B04A5E', cauda:'#C9A98A', prot:'#0E7490', txt:'#2E1A1F', o2:'#2E6FB0', gli:'#B07800', na:'#D2691E', k:'#6A3FB5'};
+  const Y1 = 105, Y2 = 145; // as duas camadas de cabeças
+
+  function desenha(){
+    const c = cores(), ph = (t/4000) % 1;
+    let s = `<rect width="360" height="250" fill="${c.fundo}"/>
+      <rect x="0" y="0" width="360" height="${Y1-8}" fill="${c.fora}"/><rect x="0" y="${Y2+8}" width="360" height="${250-Y2-8}" fill="${c.dentro}"/>
+      <text x="8" y="18" font-size="11" font-weight="700" fill="${c.txt}">FORA DA CÉLULA</text>
+      <text x="8" y="242" font-size="11" font-weight="700" fill="${c.txt}">DENTRO (citoplasma)</text>`;
+    // fosfolipídios
+    const temProt = etapa >= 2;
+    for (let x = 10; x < 360; x += 16){
+      if (temProt && x > 150 && x < 210) continue;
+      const w = Math.sin(t/500 + x/20) * 1.6;
+      s += `<line x1="${x-3+w}" y1="${Y1}" x2="${x-3+w}" y2="${Y1+16}" stroke="${c.cauda}" stroke-width="2"/><line x1="${x+3+w}" y1="${Y1}" x2="${x+3+w}" y2="${Y1+16}" stroke="${c.cauda}" stroke-width="2"/>
+            <line x1="${x-3-w}" y1="${Y2}" x2="${x-3-w}" y2="${Y2-16}" stroke="${c.cauda}" stroke-width="2"/><line x1="${x+3-w}" y1="${Y2}" x2="${x+3-w}" y2="${Y2-16}" stroke="${c.cauda}" stroke-width="2"/>
+            <circle cx="${x+w}" cy="${Y1}" r="6" fill="${c.cab}"/><circle cx="${x-w}" cy="${Y2}" r="6" fill="${c.cab}"/>`;
+    }
+    if (etapa === 0){
+      s += `<text x="300" y="${Y1-14}" font-size="10" fill="${c.txt}" text-anchor="end">cabeça hidrofílica</text>
+            <line x1="302" y1="${Y1-17}" x2="314" y2="${Y1-5}" stroke="${c.txt}"/>
+            <text x="250" y="${(Y1+Y2)/2+4}" font-size="10" fill="${c.txt}" text-anchor="end">caudas hidrofóbicas →</text>`;
+    }
+    if (etapa === 1){ // O2 descendo pela bicamada
+      for (let i = 0; i < 8; i++) s += `<circle cx="${30+i*42}" cy="${30+(i%3)*18}" r="5" fill="${c.o2}"/>`;
+      for (let i = 0; i < 2; i++) s += `<circle cx="${70+i*160}" cy="${200}" r="5" fill="${c.o2}"/>`;
+      for (let i = 0; i < 4; i++){
+        const p = (ph + i/4) % 1, x = 60 + i*75;
+        s += `<circle cx="${x}" cy="${40+p*165}" r="5" fill="${c.o2}" opacity="${p<.9?1:(1-p)*10}"/>`;
+      }
+      s += `<text x="352" y="40" font-size="11" text-anchor="end" fill="${c.txt}">muito O₂</text><text x="352" y="215" font-size="11" text-anchor="end" fill="${c.txt}">pouco O₂</text>`;
+    }
+    if (etapa >= 2){ // proteína na membrana
+      const aberta = etapa === 2 ? Math.sin(ph*Math.PI*2) * 4 : 0;
+      s += `<rect x="152" y="${Y1-14}" width="24" height="${Y2-Y1+28}" rx="10" fill="${c.prot}" transform="translate(${-aberta},0)"/>
+            <rect x="184" y="${Y1-14}" width="24" height="${Y2-Y1+28}" rx="10" fill="${c.prot}" transform="translate(${aberta},0)"/>
+            <text x="216" y="${Y1-20}" font-size="10" fill="${c.txt}">${etapa===2?'proteína carregadora':'bomba de Na⁺/K⁺'}</text>`;
+    }
+    if (etapa === 2){ // glicose pelo canal
+      const hex = (x,y) => `<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k;return (x+8*Math.cos(a)).toFixed(1)+','+(y+8*Math.sin(a)).toFixed(1)}).join(' ')}" fill="${c.gli}"/>`;
+      [[40,40],[90,60],[250,35],[300,62],[120,30]].forEach(([x,y]) => s += hex(x,y));
+      s += hex(300,215);
+      for (let i = 0; i < 2; i++){
+        const p = (ph + i/2) % 1;
+        const x = p < .3 ? 110 + p/.3*70 : (p < .7 ? 180 : 180 - (p-.7)/.3*70);
+        const y = p < .3 ? 50 + p/.3*(Y1-60) : (p < .7 ? Y1-10 + (p-.3)/.4*(Y2-Y1+20) : Y2+10 + (p-.7)/.3*55);
+        s += hex(x,y);
+      }
+    }
+    if (etapa === 3){ // bomba: 3 Na sobem, depois 2 K descem
+      const na = (x,y) => `<circle cx="${x}" cy="${y}" r="7" fill="${c.na}"/><text x="${x}" y="${y+3}" font-size="7" text-anchor="middle" fill="#fff" font-weight="700">Na</text>`;
+      const kk = (x,y) => `<circle cx="${x}" cy="${y}" r="7" fill="${c.k}"/><text x="${x}" y="${y+3}" font-size="7" text-anchor="middle" fill="#fff" font-weight="700">K</text>`;
+      [[40,40],[75,62],[110,35],[290,40],[320,68],[342,32]].forEach(([x,y]) => s += na(x,y));
+      [[40,200],[90,188],[250,195],[300,190]].forEach(([x,y]) => s += kk(x,y));
+      if (ph < .5){
+        const p = ph/.5;
+        [-12,0,12].forEach(dx => s += na(180+dx, Y2+30 - p*(Y2-Y1+70)));
+        [-8,8].forEach(dx => s += kk(180+dx+60, 40));
+      } else {
+        const p = (ph-.5)/.5;
+        [-12,0,12].forEach(dx => s += na(180+dx+60, 30+Math.abs(dx)));
+        [-8,8].forEach(dx => s += kk(180+dx, Y1-35 + p*(Y2-Y1+70)));
+      }
+      const atp = ph < .5;
+      s += `<rect x="12" y="${(Y1+Y2)/2-11}" width="64" height="22" rx="11" fill="${c.fundo}" stroke="${c.txt}"/>
+            <text x="44" y="${(Y1+Y2)/2+4}" font-size="11" font-weight="700" text-anchor="middle" fill="${c.txt}">${atp?'ATP':'ADP + P'}</text>
+            <text x="352" y="242" font-size="11" font-weight="700" text-anchor="end" fill="${c.txt}">${ph<.5?'3 Na⁺ saem':'2 K⁺ entram'}</text>`;
+    }
+    svg.innerHTML = s;
+  }
+  function ui(){
+    const e = ETAPAS[etapa];
+    $('eN').textContent = `Etapa ${etapa+1}/${ETAPAS.length}`; $('eT').textContent = e.t;
+    $('eTx').innerHTML = e.x; $('eObs').innerHTML = '<b>Observe:</b> ' + e.o;
+    [...$('dots').children].forEach((b,i) => b.classList.toggle('on', i <= etapa));
+    [...$('speed').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === vel));
+    $('aPlay').textContent = tocando ? '❚❚ Pausar' : '▶ Reproduzir';
+    desenha();
+  }
+  function quadro(agora){
+    if (!ativa) { ultimo = null; return; }
+    if (ultimo !== null && tocando) t += (agora - ultimo) * vel;
+    ultimo = agora; desenha();
+    requestAnimationFrame(quadro);
+  }
+  ETAPAS.forEach((_,i) => { const b = document.createElement('button'); b.setAttribute('aria-label','Etapa '+(i+1)); b.onclick = () => { etapa = i; ui(); }; $('dots').appendChild(b); });
+  VEL.forEach(([v,n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = v; b.onclick = () => { vel = v; ui(); }; $('speed').appendChild(b); });
+  $('aPrev').onclick = () => { etapa = Math.max(0, etapa-1); ui(); };
+  $('aNext').onclick = () => { etapa = Math.min(ETAPAS.length-1, etapa+1); ui(); };
+  $('aPlay').onclick = () => { tocando = !tocando; if (tocando && reduz) t += 1000; ui(); };
+  ui();
+  return { ativa(sim){ if (sim && !ativa){ ativa = true; requestAnimationFrame(quadro); } else if (!sim) ativa = false; } };
+})();
+
+/* ---------- Flashcards ---------- */
+const flash = (() => {
+  let fila = [], acertos = 0, vistos = 0, total = CARTOES.length, iniciado = false;
+  function iniciar(){
+    fila = CARTOES.map((c,i) => i); acertos = 0; vistos = 0; this.iniciado = true; proximo();
+  }
+  function proximo(){
+    $('fProg').style.width = (acertos/total*100) + '%';
+    $('fScore').textContent = `${acertos} de ${total} acertados`;
+    const area = $('fArea');
+    if (!fila.length){
+      $('fLeft').textContent = '';
+      area.innerHTML = `<div class="card"><h2 style="font-size:1.2rem">Rodada concluída</h2><p class="muted">Você acertou os ${total} cartões${vistos>total?` em ${vistos} tentativas`:' de primeira'}.</p><div class="row"><button class="btn main" id="fAgain">Nova rodada</button><button class="btn" data-go="simulado">Fazer o simulado</button></div></div>`;
+      $('fAgain').onclick = () => flash.iniciar();
+      return;
+    }
+    const c = CARTOES[fila[0]];
+    $('fLeft').textContent = `${fila.length} na fila`;
+    area.innerHTML = `<div class="flash" id="fCard" tabindex="0" role="button" aria-label="Virar cartão"><div class="inner">
+        <div class="face"><div class="topic">${c.t}</div><div class="txt">${c.f}</div><div class="hint">Pense na resposta e toque para virar</div></div>
+        <div class="face back"><div class="topic">Resposta</div><div class="txt">${c.b}</div><div class="hint">Você acertou?</div></div></div></div>
+      <div class="answer" id="fAns" hidden style="margin-top:12px"><button class="btn no" id="fNo">Errei</button><button class="btn yes" id="fYes">Acertei</button></div>`;
+    const card = $('fCard');
+    const virar = () => { card.classList.toggle('flip'); $('fAns').hidden = false; };
+    card.onclick = virar;
+    card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); virar(); } };
+    $('fNo').onclick = () => { vistos++; fila.push(fila.shift()); proximo(); };
+    $('fYes').onclick = () => { vistos++; acertos++; fila.shift(); proximo(); };
+  }
+  return { iniciar, iniciado };
+})();
+
+/* ---------- Simulado ---------- */
+const sim = (() => {
+  let i = 0, resp = {};
+  const obj = { iniciado:false, iniciar(){ i = 0; resp = {}; obj.iniciado = true; $('sExam').hidden = false; $('sResult').hidden = true; mostrarQ(); } };
+  function mostrarQ(){
+    const q = QUESTOES[i], n = QUESTOES.length;
+    $('sProg').style.width = ((i+1)/n*100) + '%';
+    $('sTag').textContent = `Questão ${i+1} de ${n} · ${q.assunto}`;
+    $('sQ').textContent = q.q;
+    $('sOpts').innerHTML = '';
+    q.o.forEach((t,j) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<span class="l">${'ABCDE'[j]})</span><span>${t}</span>`;
+      b.setAttribute('aria-pressed', resp[i] === j);
+      b.onclick = () => { resp[i] = j; mostrarQ(); };
+      $('sOpts').appendChild(b);
+    });
+    $('sPrev').disabled = i === 0;
+    $('sNext').textContent = i === n-1 ? 'Entregar prova' : 'Próxima ▶';
+    const falta = n - Object.keys(resp).length;
+    $('sWarn').textContent = i === n-1 && falta ? `Ainda há ${falta} questão(ões) sem resposta. Em branco conta como erro.` : 'Sem gabarito durante a prova: a correção aparece no final.';
+  }
+  $('sPrev').onclick = () => { if (i > 0){ i--; mostrarQ(); } };
+  $('sNext').onclick = () => { if (i < QUESTOES.length-1){ i++; mostrarQ(); window.scrollTo(0,0); } else fim(); };
+  function fim(){
+    let ok = 0; const por = {};
+    QUESTOES.forEach((q,k) => { por[q.assunto] = por[q.assunto] || {ok:0,total:0}; por[q.assunto].total++; if (resp[k] === q.a){ ok++; por[q.assunto].ok++; } });
+    const nota = ok / QUESTOES.length * 10, pct = nota * 10;
+    const faixa = p => p >= 70 ? 'ok' : p >= 50 ? 'warn' : 'bad';
+    const fracos = Object.entries(por).filter(([,v]) => v.ok/v.total < .6).map(([k]) => k);
+    const L = (q,j) => j === undefined ? 'em branco' : `${'ABCDE'[j]}) ${q.o[j]}`;
+    $('sExam').hidden = true; $('sResult').hidden = false; window.scrollTo(0,0);
+    $('sResult').innerHTML = `
+      <div class="card"><div class="lbl">Resultado · Biologia Celular</div>
+        <div class="row" style="align-items:baseline"><span class="big ${pct>=70?'hi':pct>=50?'mid':'lo'}">${String(nota).replace('.',',')}</span><span class="muted">de 10 · ${ok} de ${QUESTOES.length} certas</span></div>
+        <p>${fracos.length ? 'Revise antes da prova: <b>' + fracos.join(', ') + '</b>. Os flashcards desses assuntos ajudam.' : 'Nenhum assunto abaixo de 60%. Bom sinal.'}</p></div>
+      <div class="card"><h2 style="font-size:1.1rem">Desempenho por assunto</h2>
+        ${Object.entries(por).sort((a,b)=>a[1].ok/a[1].total-b[1].ok/b[1].total).map(([k,v]) => { const p = v.ok/v.total*100;
+          return `<div class="bar"><div class="l"><span>${k}</span><b>${v.ok}/${v.total}</b></div><div class="track"><i style="width:${Math.max(p,3)}%;background:var(--${faixa(p)})"></i></div></div>`; }).join('')}</div>
+      <div class="card rev"><h2 style="font-size:1.1rem">Correção comentada</h2>
+        ${QUESTOES.map((q,k) => `<div class="item"><b>${k+1}. ${q.q}</b>
+          ${resp[k] === q.a ? `<span class="ans-ok">Você acertou: ${L(q,q.a)}</span>` : `<span class="ans-bad">Sua resposta: ${L(q,resp[k])}</span><span class="ans-ok">Certa: ${L(q,q.a)}</span>`}
+          <span class="muted">${q.e}</span></div>`).join('')}</div>
+      <div class="row"><button class="btn main" id="sAgain">Refazer simulado</button><button class="btn" data-go="discursiva">Treinar discursiva</button></div>`;
+    $('sAgain').onclick = () => obj.iniciar();
+  }
+  return obj;
+})();
+
+/* ---------- Discursiva ---------- */
+(() => {
+  $('dQ').textContent = DISCURSIVA.q;
+  const contar = () => { const n = $('dAns').value.trim().split(/\s+/).filter(Boolean).length; $('dCount').textContent = n + (n === 1 ? ' palavra' : ' palavras'); return n; };
+  $('dAns').oninput = contar;
+  $('dCrit').innerHTML = DISCURSIVA.criterios.map((c,i) => `<label><input type="checkbox" data-i="${i}"><span>${c}</span></label>`).join('');
+  $('dCrit').onchange = () => {
+    const n = $('dCrit').querySelectorAll('input:checked').length;
+    $('dNota').textContent = String(n * 10 / DISCURSIVA.criterios.length).replace('.',',');
+  };
+  const ex = DISCURSIVA.exemplo, li = a => '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  $('dExample').innerHTML = `
+    <div class="lbl">Exemplo: como a IA corrige</div>
+    <p class="note">Na versão completa, a IA lê a sua resposta e devolve a correção abaixo. Aqui, um exemplo real do formato, para esta resposta:</p>
+    <div class="rewrite"><i>"${ex.resposta}"</i></div>
+    <div class="row" style="align-items:baseline"><span class="big ${ex.nota>=7?'hi':ex.nota>=5?'mid':'lo'}">${String(ex.nota).replace('.',',')}</span><span class="muted">de 10</span></div>
+    <div class="fb ok"><h3>O que você acertou</h3>${li(ex.acertos)}</div>
+    <div class="fb miss"><h3>O que faltou</h3>${li(ex.faltou)}</div>
+    <div class="fb err"><h3>Erros de conceito</h3>${li(ex.erros)}</div>
+    <div class="fb"><h3>Sua resposta, reescrita para nota máxima</h3><div class="rewrite">${ex.reescrita}</div></div>
+    <div class="fb"><h3>Dica para a próxima</h3><p>${ex.dica}</p></div>`;
+  $('dGo').onclick = () => {
+    $('dSelf').hidden = false; $('dExample').hidden = false;
+    $('dSelf').scrollIntoView({behavior:'smooth', block:'start'});
+  };
+})();
+
+painel();
+mostrar();
+</script>
+</body>
+</html>

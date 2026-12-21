@@ -184,6 +184,9 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:
 .crit label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .crit input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--strong);flex:0 0 auto}
 
+.convite{max-width:688px;margin:0 auto 24px;width:calc(100% - 32px);padding:20px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:center}
+.convite p{margin:0 0 14px;font-size:1.1rem;font-weight:600;text-wrap:balance}
+.convite .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;text-decoration:none}
 .foot{text-align:center;font-size:.8rem;color:var(--muted);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
 
 @media (min-width:900px){
@@ -325,6 +328,12 @@ textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:
 </section>
 
 </main>
+
+<!-- Convite para o WhatsApp: o número vem depois de wa.me/ e a mensagem pronta depois de text= -->
+<aside class="convite" aria-label="Contato pelo WhatsApp">
+  <p>Quer um painel assim no seu negócio? Mande <b>PAINEL</b>.</p>
+  <a class="btn main" href="https://wa.me/559885315120?text=PAINEL" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>
+</aside>
 
 <p class="foot">O material de estudo deste sistema é gerado com IA (Claude) a partir do conteúdo da aula. Estudante e disciplinas desta página são fictícias.</p>
 

@@ -212,6 +212,9 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
 .gmsg{margin:0;font-size:14.5px}
 
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;max-width:calc(100% - 32px);z-index:9}
+.convite{margin:24px 0;padding:20px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:center}
+.convite p{margin:0 0 14px;font-size:1.1rem;font-weight:600;text-wrap:balance}
+.convite .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;text-decoration:none}
 .footnote{border-left:4px solid var(--accent);padding:4px 0 4px 16px;color:var(--muted);font-size:14px;margin:8px 0 0}
 .footnote b{color:var(--ink)}
 </style>
@@ -338,6 +341,12 @@ label.f input,label.f select{border:1px solid var(--line);background:var(--bg);b
     <p class="obs">Digite uma nota e veja na hora quanto falta para passar.</p>
     <div id="notas" class="view"></div>
   </section>
+
+<!-- Convite para o WhatsApp: o número vem depois de wa.me/ e a mensagem pronta depois de text= -->
+<aside class="convite" aria-label="Contato pelo WhatsApp">
+  <p>Quer um painel assim no seu negócio? Mande <b>PAINEL</b>.</p>
+  <a class="btn primary" href="https://wa.me/559885315120?text=PAINEL" target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>
+</aside>
 
   <p class="footnote"><b>Sobre esta demonstração:</b> o aluno, as faculdades e todos os compromissos são inventados, e as datas se ajustam ao dia de hoje. Dá para marcar, adicionar e mexer à vontade: nada é salvo, e ao recarregar a página tudo volta ao exemplo.</p>
 </div>

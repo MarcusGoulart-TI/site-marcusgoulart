@@ -37,7 +37,7 @@
   body{font-family:"Space Grotesk",system-ui,sans-serif;background:var(--ground);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .wrap{max-width:1120px;margin:0 auto;padding:0 calc(var(--u)*3)}
-  section{padding:calc(var(--u)*12) 0}
+  section{padding:calc(var(--u)*12) 0;scroll-margin-top:64px}
   .rotulo{font-size:12px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:calc(var(--u)*2);display:flex;align-items:center;gap:12px}
   .rotulo::before{content:"";width:8px;height:8px;background:var(--lime)}
   h2{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:700;max-width:22ch;margin-bottom:calc(var(--u)*2);letter-spacing:-.01em}
@@ -78,15 +78,22 @@
   @media(max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-art{order:-1;justify-content:flex-start}.bloco{max-width:200px;margin-left:96px}}
 
   /* projetos */
-  #projetos{background:var(--surface)}
   .cases{display:grid;gap:calc(var(--u)*3);margin-top:calc(var(--u)*6)}
-  .case{display:grid;grid-template-columns:1.1fr 1fr;gap:calc(var(--u)*5);background:var(--ground);border:1px solid var(--linha);padding:calc(var(--u)*4)}
+  .case{display:grid;grid-template-columns:1.1fr 1fr;gap:calc(var(--u)*5);background:var(--surface);border:1px solid var(--linha);padding:calc(var(--u)*4)}
   @media(max-width:860px){.case{grid-template-columns:1fr;padding:calc(var(--u)*3)}}
   .case h3{font-size:24px;line-height:1.25;margin:var(--u) 0 calc(var(--u)*2)}
   .case p{color:var(--muted)}
   .case dl{margin:calc(var(--u)*3) 0;display:grid;gap:calc(var(--u)*2)}
   .case dt{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
   .case dd{color:var(--muted)}
+  .mais{margin-bottom:calc(var(--u)*3)}
+  .mais summary{cursor:pointer;display:flex;align-items:center;gap:var(--u);min-height:44px;font-weight:700;list-style:none}
+  .mais summary::-webkit-details-marker{display:none}
+  .mais summary::before{content:"+";width:16px;color:var(--muted);font-size:20px;line-height:1}
+  .mais[open] summary::before{content:"–"}
+  .mais summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+  .mais dl{margin:var(--u) 0 0}
+  .case dl:has(+ .mais){margin-bottom:var(--u)}
   .chips{display:flex;flex-wrap:wrap;gap:var(--u);margin-bottom:calc(var(--u)*2)}
   .chip{font-size:13px;padding:4px 10px;border:1px solid var(--linha);color:var(--muted)}
   .num{font-size:12px;letter-spacing:.2em;color:var(--muted)}
@@ -111,6 +118,7 @@
   @media(max-width:860px){.case.aberta{grid-template-columns:1fr}}
 
   /* serviços */
+  #servicos{background:var(--surface)}
   .servicos{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*3);margin-top:calc(var(--u)*6)}
   @media(max-width:860px){.servicos{grid-template-columns:1fr}}
   .serv{border:1px solid var(--linha);padding:calc(var(--u)*4)}
@@ -128,7 +136,7 @@
   .fatos{display:grid;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3)}
   .fato{display:flex;gap:calc(var(--u)*2);align-items:baseline;border-bottom:1px solid var(--linha);padding-bottom:calc(var(--u)*2)}
   .fato span:first-child{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);min-width:110px}
-  .sobre-grid p{font-size:18px;margin-bottom:calc(var(--u)*2)}
+  .sobre-grid p:not(.rotulo){font-size:18px;margin-bottom:calc(var(--u)*2)}
 
   #contato{text-align:center}
   #contato h2{margin:0 auto calc(var(--u)*2)}
@@ -140,6 +148,34 @@
 
   footer{border-top:1px solid var(--linha);padding:calc(var(--u)*4) 0;font-size:14px;color:var(--muted)}
   footer .wrap{display:flex;justify-content:space-between;gap:calc(var(--u)*2);flex-wrap:wrap;align-items:center}
+  /* ===== celular ===== */
+  /* deixa as colunas encolherem: sem isto, a barra de endereço dos cards empurra a página para fora da tela */
+  .hero-grid>*,.cases>*,.case>*,.servicos>*,.sobre-grid>*,.browser .stats>*{min-width:0}
+  .cases{grid-template-columns:minmax(0,1fr)}
+  .browser .bar span{min-width:0}
+  .case h3,.case dd,.fato span,.canais>*{overflow-wrap:anywhere}
+  @media(max-width:600px){
+    .wrap{padding:0 calc(var(--u)*2.5)}
+    section{padding:calc(var(--u)*8) 0}
+    .hero{padding:calc(var(--u)*6) 0 calc(var(--u)*8)}
+    .rotulo{letter-spacing:.2em}
+    .nav{height:64px;gap:12px}
+    .nav .btn{flex:none}
+    .logo{min-width:0}
+    .cases,.servicos{margin-top:calc(var(--u)*4)}
+    .case,.serv{padding:calc(var(--u)*2.5)}
+    .browser .body{padding:calc(var(--u)*2)}
+    .browser .stats:not([style]){grid-template-columns:repeat(2,1fr)}
+    .fato{flex-direction:column;gap:4px}
+    .bloco{max-width:128px;margin-left:64px}
+    .bloco::before{left:-32px;width:32px;height:64px}
+    .bloco::after{left:-64px;width:32px;height:32px}
+    .ctas .btn,.case .btn,#contato .btn{width:100%;justify-content:center}
+  }
+  @media(max-width:350px){
+    .logo .nome{font-size:13px;letter-spacing:.04em}
+    .nav .btn{padding:10px 12px;font-size:13px}
+  }
 </style>
 </head>
 <body>
@@ -151,8 +187,8 @@
       <span><span class="nome">MARCUS GOULART</span><span class="desc">TECH STUDIO</span></span>
     </a>
     <ul class="links">
-      <li><a href="#projetos">Projetos</a></li>
       <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#projetos">Projetos</a></li>
       <li><a href="#sobre">Sobre</a></li>
     </ul>
     <a class="btn btn-1 js-wa" href="#contato">Orçamento</a>
@@ -179,11 +215,38 @@
     </div>
   </section>
 
+  <section id="servicos">
+    <div class="wrap">
+      <p class="rotulo">Serviços</p>
+      <h2>O que eu posso fazer por você.</h2>
+      <div class="servicos">
+        <div class="serv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22"/><path d="M3 11h26M7 8h2"/></svg>
+          <h3>Sites e páginas</h3>
+          <p>Para ser encontrado e passar confiança.</p>
+          <ul><li>Site institucional</li><li>Página de vendas / landing page</li><li>Botão direto para o WhatsApp</li><li>Rápido e bonito no celular</li></ul>
+        </div>
+        <div class="serv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7"/><rect x="4" y="15" width="11" height="13"/><rect x="19" y="15" width="9" height="13"/></svg>
+          <h3>Sistemas sob medida</h3>
+          <p>Para organizar o que hoje está em caderno e planilha.</p>
+          <ul><li>Agendamento e controle de serviços</li><li>Área de membros / clientes com login</li><li>Cadastros e relatórios</li><li>Banco de dados seguro</li></ul>
+        </div>
+        <div class="serv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8l8-4 8 4 8-4v20l-8 4-8-4-8 4z"/><path d="M12 4v20M20 8v20"/></svg>
+          <h3>Mapas e geotecnologia</h3>
+          <p>Para quem trabalha com terra, campo e território.</p>
+          <ul><li>Mapas de localização (QGIS e Python)</li><li>Mapas para TCC, relatórios e projetos</li><li>Organização de dados geográficos</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="projetos">
     <div class="wrap">
       <p class="rotulo">Projetos</p>
       <h2>Trabalho real, no ar.</h2>
-      <p class="lead">Cada projeto mostra o problema, o que eu fiz e o resultado.</p>
+      <p class="lead">O resultado de cada projeto. Toque em “Ver detalhes” para saber o problema e o que eu fiz.</p>
 
       <div class="cases">
         <article class="case">
@@ -192,13 +255,18 @@
             <h3>AGROcarbon — grupo de pesquisa da UFMA</h3>
             <div class="chips"><span class="chip">Site institucional</span><span class="chip">Área de membros</span><span class="chip">Google Apps Script</span></div>
             <dl>
+              <dt>Resultado</dt>
+              <dd>Uma vitrine única para o grupo (17 membros, 6 linhas de pesquisa) e a gestão da equipe num só lugar, sem mudar a forma como o coordenador já trabalhava.</dd>
+            </dl>
+            <details class="mais">
+              <summary>Ver detalhes</summary>
+              <dl>
               <dt>Problema</dt>
               <dd>O grupo precisava apresentar a pesquisa ao público e a parceiros, e organizar a informação interna dos membros, que vivia espalhada em planilhas.</dd>
               <dt>O que eu fiz</dt>
               <dd>Desenvolvi o site do zero — estrutura, pesquisa, publicações, notícias, serviços e boletim climático. Em coautoria com o coordenador do grupo, desenvolvi a área de membros: login só com conta UFMA, painel do aluno (perfil, metas, produções) e 11 módulos de gestão para o orientador, ligados às planilhas que o grupo já usava.</dd>
-              <dt>Resultado</dt>
-              <dd>Uma vitrine única para o grupo (17 membros, 6 linhas de pesquisa) e a gestão da equipe num só lugar, sem mudar a forma como o coordenador já trabalhava.</dd>
-            </dl>
+              </dl>
+            </details>
             <a class="btn btn-2" href="https://agrocarbon.ufma.br/" target="_blank" rel="noopener">Ver site no ar ↗</a>
           </div>
           <div class="browser" aria-hidden="true">
@@ -222,13 +290,18 @@
             <h3>Avaliador de qualidade de imagens de drone</h3>
             <div class="chips"><span class="chip">API</span><span class="chip">Processamento de imagens</span><span class="chip">Drone multiespectral</span></div>
             <dl>
+              <dt>Resultado</dt>
+              <dd>A decisão de refazer o voo passa a ser tomada ainda na fazenda, não na volta. Menos viagens perdidas, menos tempo e combustível gastos à toa.</dd>
+            </dl>
+            <details class="mais">
+              <summary>Ver detalhes</summary>
+              <dl>
               <dt>Problema</dt>
               <dd>O grupo voa drone em fazendas distantes. Se alguma imagem saía ruim, a equipe só descobria dias depois, no laboratório, durante o processamento — e aí era preciso voltar ao campo e refazer o voo.</dd>
               <dt>O que eu fiz</dt>
               <dd>Desenvolvi, como autor principal, uma API que avalia as imagens logo após o voo e diz se o conjunto está apto para o processamento.</dd>
-              <dt>Resultado</dt>
-              <dd>A decisão de refazer o voo passa a ser tomada ainda na fazenda, não na volta. Menos viagens perdidas, menos tempo e combustível gastos à toa.</dd>
-            </dl>
+              </dl>
+            </details>
           </div>
           <div class="browser" aria-hidden="true">
             <div class="bar"><i></i><i></i><i></i><span>avaliação do voo · exemplo ilustrativo</span></div>
@@ -250,13 +323,18 @@
             <h3>Secretária — prazos e e-mails num painel só</h3>
             <div class="chips"><span class="chip">Painel web</span><span class="chip">Google Agenda</span><span class="chip">IA para e-mails</span></div>
             <dl>
+              <dt>Resultado</dt>
+              <dd>Mais de 170 e-mails registrados e resumidos em seis semanas, cerca de 29 por semana. Prazos, metas e pendências ficam num lugar só, com aviso no calendário.</dd>
+            </dl>
+            <details class="mais">
+              <summary>Ver detalhes</summary>
+              <dl>
               <dt>Problema</dt>
               <dd>Prazos e pedidos chegavam por e-mail, portal e mensagem, cada um num lugar. É o que acontece em qualquer negócio que controla tudo de cabeça. Neste caso, era a minha própria rotina, com duas faculdades e um grupo de pesquisa.</dd>
               <dt>O que eu fiz</dt>
               <dd>Criei, para uso próprio, um painel que junta compromissos, metas e pendências, com cores por origem e por tipo. Ele é ligado ao Google Agenda, com avisos antes de cada prazo. Uma rotina com IA lê os e-mails, resume o que pede ação e deixa um rascunho quando é preciso responder.</dd>
-              <dt>Resultado</dt>
-              <dd>Mais de 170 e-mails registrados e resumidos em seis semanas, cerca de 29 por semana. Prazos, metas e pendências ficam num lugar só, com aviso no calendário.</dd>
-            </dl>
+              </dl>
+            </details>
             <a class="btn btn-2" href="/demos/secretaria/" target="_blank" rel="noopener">Abrir demo ↗</a>
           </div>
           <div class="browser" aria-hidden="true">
@@ -279,13 +357,18 @@
             <h3>Painel de estudos com IA</h3>
             <div class="chips"><span class="chip">Sistema com IA (Claude)</span><span class="chip">Educação</span><span class="chip">Mobile-first</span></div>
             <dl>
+              <dt>Resultado</dt>
+              <dd>15 aulas transformadas em material de estudo em menos de três meses: 15 PDFs, 14 animações e 14 conjuntos de flashcards, num painel que abre no celular. Em uso real por uma estudante universitária.</dd>
+            </dl>
+            <details class="mais">
+              <summary>Ver detalhes</summary>
+              <dl>
               <dt>Problema</dt>
               <dd>Estudantes saem da aula com horas de áudio, slides soltos e anotações, e passam mais tempo organizando do que estudando.</dd>
               <dt>O que eu fiz</dt>
               <dd>Desenvolvi com o Claude um sistema que recebe o material bruto da aula e devolve, por disciplina, resumo, animação passo a passo do conteúdo, flashcards com repetição espaçada, simulado com nota por assunto e treino de discursivas com correção por IA.</dd>
-              <dt>Resultado</dt>
-              <dd>15 aulas transformadas em material de estudo em menos de três meses: 15 PDFs, 14 animações e 14 conjuntos de flashcards, num painel que abre no celular. Em uso real por uma estudante universitária.</dd>
-            </dl>
+              </dl>
+            </details>
             <a class="btn btn-2" href="/demos/estudos/" target="_blank" rel="noopener">Abrir demonstração ↗</a>
           </div>
           <div class="prints">
@@ -318,33 +401,6 @@
           </div>
           <a class="btn btn-1 js-wa" data-msg="Oi, Marcus! Vi a vaga de projeto com condição especial no seu site e quero saber mais." href="#contato">Quero a vaga</a>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="servicos">
-    <div class="wrap">
-      <p class="rotulo">Serviços</p>
-      <h2>O que eu posso fazer por você.</h2>
-      <div class="servicos">
-        <div class="serv">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22"/><path d="M3 11h26M7 8h2"/></svg>
-          <h3>Sites e páginas</h3>
-          <p>Para ser encontrado e passar confiança.</p>
-          <ul><li>Site institucional</li><li>Página de vendas / landing page</li><li>Botão direto para o WhatsApp</li><li>Rápido e bonito no celular</li></ul>
-        </div>
-        <div class="serv">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="7"/><rect x="4" y="15" width="11" height="13"/><rect x="19" y="15" width="9" height="13"/></svg>
-          <h3>Sistemas sob medida</h3>
-          <p>Para organizar o que hoje está em caderno e planilha.</p>
-          <ul><li>Agendamento e controle de serviços</li><li>Área de membros / clientes com login</li><li>Cadastros e relatórios</li><li>Banco de dados seguro</li></ul>
-        </div>
-        <div class="serv">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 8l8-4 8 4 8-4v20l-8 4-8-4-8 4z"/><path d="M12 4v20M20 8v20"/></svg>
-          <h3>Mapas e geotecnologia</h3>
-          <p>Para quem trabalha com terra, campo e território.</p>
-          <ul><li>Mapas de localização (QGIS e Python)</li><li>Mapas para TCC, relatórios e projetos</li><li>Organização de dados geográficos</li></ul>
-        </div>
       </div>
     </div>
   </section>
